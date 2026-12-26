@@ -6,10 +6,23 @@ Works both interactively (double-click SETUP-REMOTE-DESKTOP.bat) and via CLI par
 param(
     [string]$LaptopSecret = "",
     [string]$VncToken = "",
-    [string]$ServerUrl = ""
+    [string]$ServerUrl = "",
+    [switch]$NoPause
 )
 
 $ErrorActionPreference = "Stop"
+
+# Auto-elevate to Administrator cleanly using -EncodedCommand (safe with spaces and parentheses like "(1)")
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) {
+    Write-Host "Meminta izin Administrator Windows..." -ForegroundColor Yellow
+    $self = $MyInvocation.MyCommand.Path.Replace("'", "''")
+    $elevated = "try { & '$self' -NoPause } catch { Write-Host `$_.Exception.Message -ForegroundColor Red }; Write-Host ''; Read-Host 'Tekan ENTER untuk menutup jendela ini'"
+    $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($elevated))
+    Start-Process powershell.exe -Verb RunAs -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand',$enc
+    exit 0
+}
+
 $AgentDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $EnvPath = Join-Path $AgentDir ".env"
 
@@ -126,3 +139,6 @@ if ($dnsName) {
 }
 Write-Host "==========================================================" -ForegroundColor Green
 Write-Host ""
+if (-not $NoPause) {
+    Read-Host "Tekan ENTER untuk menutup jendela ini"
+}
