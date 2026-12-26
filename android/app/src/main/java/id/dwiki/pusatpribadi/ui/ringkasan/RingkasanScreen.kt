@@ -95,7 +95,7 @@ fun RingkasanScreen(
     heroCollapsed: Boolean = false,
     onToggleHero: (() -> Unit)? = null,
     onOpenServer: () -> Unit = {},
-    displayName: String = "Dwiki",
+    displayName: String = "",
     onAskAgent: ((String) -> Unit)? = null,
     onOpenTugas: () -> Unit,
 ) {
@@ -109,7 +109,7 @@ fun RingkasanScreen(
     val reducedMotion = LocalReducedMotion.current
     val isSiluet = LocalUiStyle.current == UiStyle.Siluet
     val now = ZonedDateTime.now(JAKARTA)
-    val shownGreeting = if (displayName.isBlank() || displayName == "Dwiki") ui.greeting else greetingFor(now.hour, displayName)
+    val shownGreeting = if (displayName.isBlank()) ui.greeting else greetingFor(now.hour, displayName)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),

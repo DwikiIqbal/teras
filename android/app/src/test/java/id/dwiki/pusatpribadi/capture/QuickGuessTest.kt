@@ -8,7 +8,7 @@ class QuickGuessTest {
     @Test
     fun gopayToOwnJagoIsTransfer() {
         val g = QuickGuess.guess("com.gojek.gopay", "Transfer berhasil",
-            "Rp16.000 udah dikirim ke BANK JAGO DWIKI IQBAL KHADAFI.", null)!!
+            "Rp16.000 udah dikirim ke BANK JAGO BUDI SANTOSO.", null, ownerName = "Budi Santoso")!!
         assertEquals(GuessKind.TRANSFER, g.kind)
         assertEquals(16000L, g.amountIdr)
         assertEquals("Jago", g.targetWallet)

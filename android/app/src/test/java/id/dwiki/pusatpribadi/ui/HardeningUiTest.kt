@@ -202,8 +202,12 @@ class HardeningUiTest {
             PusatTheme { OnboardingScreen(model) }
         }
 
-        // Initial step is 2 when listenerGranted = true; check step 2 controls first
+        // Step 0 welcome choice shows both Standalone and Self-Hosted options
         compose.onNodeWithText("teras", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("Mulai Tanpa Server").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Atur Server Pribadi").performScrollTo().performClick()
+
+        // Selecting server mode jumps to step 2 when listenerGranted = true; check step 2 controls
         compose.onNodeWithText("Izinkan notifikasi Teras").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Buka pengaturan baterai").performScrollTo().assertIsDisplayed()
 

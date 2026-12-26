@@ -112,8 +112,8 @@ class QuickCardTest {
         assertTrue(!dismissed)
     }
 
-    private val gopay = id.dwiki.pusatpribadi.capture.CapturedNotification("k", "com.gojek.gopay", "Transfer berhasil",
-        "Rp16.000 udah dikirim ke BANK JAGO DWIKI IQBAL KHADAFI.", null, 1L, "Asia/Jakarta")
+    private val gopay = id.dwiki.pusatpribadi.capture.CapturedNotification("k", "com.gojek.gopay", "Top up berhasil",
+        "Top up Rp16.000 ke BANK JAGO berhasil.", null, 1L, "Asia/Jakarta")
 
     @Test
     fun cardOnlyWithPermissionAndSwitchOn() {

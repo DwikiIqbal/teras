@@ -37,10 +37,18 @@ open class AgentStreamClient(
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.SECONDS)
         .build(),
+    private val localStreamProvider: ((String) -> Flow<AgentStreamEvent>)? = null,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    open fun streamSession(baseUrl: String, token: String, sessionId: String): Flow<AgentStreamEvent> = callbackFlow {
+    open fun streamSession(baseUrl: String, token: String, sessionId: String): Flow<AgentStreamEvent> {
+        if (baseUrl == id.dwiki.pusatpribadi.data.local.LocalPusatApi.LOCAL_BASE_URL && localStreamProvider != null) {
+            return localStreamProvider.invoke(sessionId)
+        }
+        return streamRemoteSse(baseUrl, token, sessionId)
+    }
+
+    private fun streamRemoteSse(baseUrl: String, token: String, sessionId: String): Flow<AgentStreamEvent> = callbackFlow {
         val encodedId = URLEncoder.encode(sessionId, Charsets.UTF_8.name())
         val url = "${baseUrl.trimEnd('/')}/v1/agent/sessions/$encodedId/stream"
         val req = Request.Builder()

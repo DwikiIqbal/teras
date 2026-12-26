@@ -29,6 +29,8 @@ data class AppStatus(val pkg: String, val label: String, val lastSeenEpochMs: Lo
 data class SettingsUi(
     val serverUrl: String = "",
     val hasToken: Boolean = false,
+    val standaloneMode: Boolean = false,
+    val hasGeminiKey: Boolean = false,
     val listenerGranted: Boolean = false,
     val postNotifGranted: Boolean = true,
     val batteryUnrestricted: Boolean = false,
@@ -38,7 +40,7 @@ data class SettingsUi(
     val error: String? = null,
     val loaded: Boolean = false,
 ) {
-    val needsOnboarding: Boolean get() = serverUrl.isBlank() || !hasToken || !listenerGranted
+    val needsOnboarding: Boolean get() = !standaloneMode && (serverUrl.isBlank() || !hasToken || !listenerGranted)
 }
 
 const val OFFLINE_LABEL = "Belum tersambung ke server, data tersimpan di HP"
@@ -65,17 +67,60 @@ class SettingsViewModel(
     init {
         viewModelScope.launch {
             val hasToken = secrets.getToken() != null
-            _ui.update { it.copy(hasToken = hasToken || it.hasToken) }
+            val hasGemini = !secrets.getGeminiKey().isNullOrBlank()
+            _ui.update { it.copy(hasToken = hasToken || it.hasToken, hasGeminiKey = hasGemini || it.hasGeminiKey) }
             val seen = combine(AllowedApps.packages.map { pkg -> settings.lastSeen(pkg) }) { it.toList() }
-            combine(settings.serverUrl, pendingCount, seen) { url, pending, lastSeen ->
-                Triple(url, pending, lastSeen)
-            }.collect { (url, pending, lastSeen) ->
+            combine(settings.serverUrl, settings.standaloneMode, pendingCount, seen) { url, standalone, pending, lastSeen ->
+                arrayOf<Any?>(url, standalone, pending, lastSeen)
+            }.collect { arr ->
+                val url = arr[0] as String?
+                val standalone = arr[1] as Boolean
+                val pending = arr[2] as Int
+                @Suppress("UNCHECKED_CAST")
+                val lastSeen = arr[3] as List<Long?>
                 val apps = AllowedApps.packages.mapIndexed { i, pkg ->
                     AppStatus(pkg, AllowedApps.labels[pkg] ?: pkg, lastSeen[i])
                 }
-                _ui.update { it.copy(serverUrl = url.orEmpty(), pending = pending, apps = apps, loaded = true) }
+                _ui.update {
+                    it.copy(
+                        serverUrl = url.orEmpty(),
+                        standaloneMode = standalone,
+                        pending = pending,
+                        apps = apps,
+                        loaded = true,
+                    )
+                }
             }
         }
+    }
+
+    /** Switches straight into on-device Standalone Mode (no self-hosted server required). */
+    suspend fun enableStandaloneMode() {
+        settings.setStandaloneMode(true)
+        _ui.update { it.copy(standaloneMode = true, error = null) }
+    }
+
+    /** Switches back to self-hosted server mode (returns to onboarding if server URL/token missing). */
+    suspend fun disableStandaloneMode() {
+        settings.setStandaloneMode(false)
+        _ui.update { it.copy(standaloneMode = false, error = null) }
+    }
+
+    /** Saves an encrypted Gemini API key for BYOK Agent in Standalone Mode. */
+    suspend fun saveGeminiKey(rawKey: String): Boolean {
+        val clean = rawKey.trim()
+        if (clean.length < 16) {
+            _ui.update { it.copy(error = "API key Gemini terlalu pendek — salin seluruh key dari Google AI Studio.") }
+            return false
+        }
+        secrets.putGeminiKey(clean)
+        _ui.update { it.copy(hasGeminiKey = true, error = null) }
+        return true
+    }
+
+    suspend fun clearGeminiKey() {
+        secrets.clearGeminiKey()
+        _ui.update { it.copy(hasGeminiKey = false, error = null) }
     }
 
     /** Validates and stores URL + token. A blank token keeps the one already saved. */
@@ -91,8 +136,17 @@ class SettingsViewModel(
             return false
         }
         settings.setServerUrl(clean)
+        settings.setStandaloneMode(false)
         if (token.isNotBlank()) secrets.putToken(token.trim())
-        _ui.update { it.copy(serverUrl = clean, hasToken = true, error = null, connection = Connection.Unknown) }
+        _ui.update {
+            it.copy(
+                serverUrl = clean,
+                standaloneMode = false,
+                hasToken = true,
+                error = null,
+                connection = Connection.Unknown,
+            )
+        }
         return true
     }
 

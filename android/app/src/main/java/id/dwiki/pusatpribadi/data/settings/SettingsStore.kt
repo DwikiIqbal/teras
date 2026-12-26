@@ -30,6 +30,21 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
 
     val serverUrl: Flow<String?> = dataStore.data.map { it[SERVER_URL] }
 
+    /** Optional direct WebSocket URL for Remote Desktop Laptop without a self-hosted server. */
+    val remoteLaptopUrl: Flow<String?> = dataStore.data.map { it[REMOTE_LAPTOP_URL] }
+    suspend fun setRemoteLaptopUrl(url: String?) {
+        val clean = url?.trim().orEmpty()
+        dataStore.edit { prefs ->
+            if (clean.isEmpty()) prefs.remove(REMOTE_LAPTOP_URL) else prefs[REMOTE_LAPTOP_URL] = clean
+        }
+    }
+
+    /** True when the user chose on-device Standalone Mode (no self-hosted server required). */
+    val standaloneMode: Flow<Boolean> = dataStore.data.map { it[STANDALONE_MODE] ?: false }
+    suspend fun setStandaloneMode(enabled: Boolean) {
+        dataStore.edit { it[STANDALONE_MODE] = enabled }
+    }
+
     /** Saves the server base URL. Only https:// is accepted (Tailscale serve provides TLS). */
     suspend fun setServerUrl(url: String) {
         val clean = normalizeServerUrl(url)
@@ -90,8 +105,8 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
     val uiStyle: Flow<String> = dataStore.data.map { it[UI_STYLE] ?: "siluet" }
     suspend fun setUiStyle(id: String) { dataStore.edit { it[UI_STYLE] = id } }
 
-    /** User greeting display name shown on Ringkasan (editable in Settings). */
-    val displayName: Flow<String> = dataStore.data.map { it[DISPLAY_NAME] ?: "Dwiki" }
+    /** User greeting display name shown on Ringkasan (editable in Settings; blank = generic greeting). */
+    val displayName: Flow<String> = dataStore.data.map { it[DISPLAY_NAME] ?: "" }
     suspend fun setDisplayName(name: String) {
         val clean = name.trim().take(32)
         dataStore.edit { prefs ->
@@ -209,6 +224,8 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
 
     companion object {
         private val SERVER_URL = stringPreferencesKey("server_url")
+        private val REMOTE_LAPTOP_URL = stringPreferencesKey("remote_laptop_url")
+        private val STANDALONE_MODE = booleanPreferencesKey("standalone_mode")
         private val HERO_STYLE = stringPreferencesKey("hero_style")
         private val AKSES_STYLE = stringPreferencesKey("akses_style")
         private val QUICK_CARD_STYLE = stringPreferencesKey("quick_card_style")

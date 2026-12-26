@@ -9,6 +9,7 @@ import id.dwiki.pusatpribadi.data.DuitRepository
 import id.dwiki.pusatpribadi.data.HermesRepository
 import id.dwiki.pusatpribadi.data.TugasRepository
 import id.dwiki.pusatpribadi.data.local.AppDatabase
+import id.dwiki.pusatpribadi.data.local.LocalPusatApi
 import id.dwiki.pusatpribadi.data.pusatCacheStore
 import id.dwiki.pusatpribadi.data.remote.AgentStreamClient
 import id.dwiki.pusatpribadi.data.remote.ApiFactory
@@ -17,11 +18,14 @@ import id.dwiki.pusatpribadi.data.settings.KeystoreSecretStore
 import id.dwiki.pusatpribadi.data.settings.SecretStore
 import id.dwiki.pusatpribadi.data.settings.SettingsStore
 import id.dwiki.pusatpribadi.data.settings.pusatDataStore
+import id.dwiki.pusatpribadi.sync.SyncRunner
 import id.dwiki.pusatpribadi.sync.SyncScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.io.File
 
 /** Manual dependency container. */
 class AppContainer(val context: Context) {
@@ -40,20 +44,48 @@ class AppContainer(val context: Context) {
 
     val hermes: HermesRepository by lazy { HermesRepository(api = ::api) }
 
-    val agentStream: AgentStreamClient by lazy { AgentStreamClient() }
+    val localApi: LocalPusatApi by lazy {
+        LocalPusatApi(
+            rootDir = File(context.filesDir, "local_teras"),
+            geminiKeyProvider = { secrets.getGeminiKey() },
+            ioScope = appScope,
+        )
+    }
+
+    val agentStream: AgentStreamClient by lazy {
+        AgentStreamClient(localStreamProvider = { sessionId -> localApi.streamEvents(sessionId) })
+    }
+
+    private fun triggerSync() {
+        appScope.launch {
+            if (settings.standaloneMode.first()) {
+                runCatching {
+                    SyncRunner(
+                        dao = database.outboxDao(),
+                        pendingNotes = database.pendingNoteDao(),
+                        pendingChoices = database.pendingChoiceDao(),
+                        pendingScans = database.pendingScanDao(),
+                        api = ::api,
+                    ).runOnce()
+                }
+            } else {
+                SyncScheduler.enqueueSoon(context)
+            }
+        }
+    }
 
     val noteRepository: NoteRepository by lazy {
         NoteRepository(
             outbox = database.outboxDao(),
             pendingNotes = database.pendingNoteDao(),
-            enqueueSync = { SyncScheduler.enqueueSoon(context) },
+            enqueueSync = ::triggerSync,
         )
     }
 
     val directReplyNotifier: DirectReplyNotifier by lazy { DirectReplyNotifier(context) }
 
     val scans: id.dwiki.pusatpribadi.scan.ScanRepository by lazy {
-        id.dwiki.pusatpribadi.scan.ScanRepository(context, database.pendingScanDao(), enqueueSync = { SyncScheduler.enqueueSoon(context) })
+        id.dwiki.pusatpribadi.scan.ScanRepository(context, database.pendingScanDao(), enqueueSync = ::triggerSync)
     }
 
     val quickCard: id.dwiki.pusatpribadi.quickcard.QuickCardController by lazy {
@@ -61,7 +93,7 @@ class AppContainer(val context: Context) {
             context = context,
             queue = id.dwiki.pusatpribadi.quickcard.CardQueue(),
             choices = database.pendingChoiceDao(),
-            enqueueSync = { SyncScheduler.enqueueSoon(context) },
+            enqueueSync = ::triggerSync,
             themeMode = { settings.themeMode },
             quickCardStyle = { settings.quickCardStyle },
             reduceMotion = { settings.reduceMotion },
@@ -73,7 +105,7 @@ class AppContainer(val context: Context) {
         CaptureHandler(
             dao = database.outboxDao(),
             markSeen = settings::markSeen,
-            enqueueSync = { SyncScheduler.enqueueSoon(context) },
+            enqueueSync = ::triggerSync,
             onPromptCandidate = { outboxId, captured ->
                 directReplyNotifier.prompt(outboxId, captured)
             },
@@ -86,13 +118,17 @@ class AppContainer(val context: Context) {
     }
 
     suspend fun credentials(): Pair<String, String>? {
+        if (settings.standaloneMode.first()) {
+            return LocalPusatApi.LOCAL_BASE_URL to "local"
+        }
         val url = settings.serverUrl.first() ?: return null
         val token = secrets.getToken() ?: return null
         return url to token
     }
 
-    /** The API client, or null until both server URL and token are saved. */
+    /** The API client: on-device [LocalPusatApi] in Standalone Mode, or Retrofit client for self-hosted server. */
     suspend fun api(): PusatApi? {
+        if (settings.standaloneMode.first()) return localApi
         val (url, token) = credentials() ?: return null
         return ApiFactory.create(url, token)
     }

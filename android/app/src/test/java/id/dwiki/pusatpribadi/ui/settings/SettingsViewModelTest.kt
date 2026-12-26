@@ -166,4 +166,24 @@ class SettingsViewModelTest {
         assertEquals(13, loaded.apps.size)
         assertEquals(AllowedApps.packages, loaded.apps.map { it.pkg }.toSet())
     }
+
+    @Test
+    fun standaloneModeBypassesOnboardingWithoutServerOrListener() = runTest {
+        val vm = vm(listenerGranted = { false })
+        val initial = vm.ui.first { it.loaded }
+        assertTrue(initial.needsOnboarding)
+
+        vm.enableStandaloneMode()
+        assertTrue(vm.ui.value.standaloneMode)
+        assertFalse(vm.ui.value.needsOnboarding)
+
+        assertFalse(vm.saveGeminiKey("short"))
+        assertTrue(vm.saveGeminiKey("AIzaSyValidTestGeminiKey123456"))
+        assertTrue(vm.ui.value.hasGeminiKey)
+        assertEquals("AIzaSyValidTestGeminiKey123456", secrets.getGeminiKey())
+
+        vm.clearGeminiKey()
+        assertFalse(vm.ui.value.hasGeminiKey)
+        assertNull(secrets.getGeminiKey())
+    }
 }

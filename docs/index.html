@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teras v1.1.0 — Download APK &amp; Panduan Gemini API Key</title>
+  <meta name="description" content="Teras adalah Personal Life Command Center open-source untuk Android: Duit, Tugas, Catatan ala Keep, Scan PDF, Color Box, dan Agent AI. Bisa dipakai langsung di HP tanpa setup server!" />
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --surface: #FFFFFF;
+      --sunken: #F2EBE0;
+      --ink: #1F1B18;
+      --muted: #6C6258;
+      --line: #E6DDD0;
+      --accent: #E8743B;
+      --accent-deep: #C4531E;
+      --accent-tint: rgba(232, 116, 59, 0.12);
+      --ok: #2D7A4F;
+      --ok-tint: rgba(45, 122, 79, 0.12);
+      --hero-bg: #231E1B;
+      --hero-ink: #FAF6F0;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --shadow: 0 12px 32px rgba(31, 27, 24, 0.08);
+    }
+    html[data-theme="dark"] {
+      --bg: #171412;
+      --surface: #211D1A;
+      --sunken: #2B2521;
+      --ink: #F7F1E8;
+      --muted: #B0A498;
+      --line: #362F2A;
+      --accent: #F0854E;
+      --accent-deep: #FF9C66;
+      --accent-tint: rgba(240, 133, 78, 0.16);
+      --ok: #5FD18F;
+      --ok-tint: rgba(95, 209, 143, 0.15);
+      --hero-bg: #2A231F;
+      --hero-ink: #F7F1E8;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-deep); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+
+    /* Top bar */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; color: var(--ink); }
+    .brand:hover { text-decoration: none; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 500; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .pill-btn:hover { border-color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 36px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent-tint); color: var(--accent-deep);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+    h1 {
+      font-size: clamp(32px, 5vw, 48px); line-height: 1.12; letter-spacing: -0.03em;
+      margin: 16px 0 14px;
+    }
+    .lead { font-size: 17px; color: var(--muted); margin: 0 0 26px; max-width: 56ch; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn-primary, .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 22px; border-radius: 16px; font-weight: 700; font-size: 15px;
+      transition: transform .15s, filter .15s, border-color .15s;
+    }
+    .btn-primary {
+      background: var(--accent); color: #1A130F; box-shadow: 0 8px 24px rgba(232, 116, 59, 0.28);
+    }
+    .btn-primary:hover { text-decoration: none; filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+    }
+    .btn-secondary:hover { text-decoration: none; border-color: var(--accent); }
+    .meta-line { margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+    /* Hero Preview Card */
+    .preview-card {
+      background: var(--hero-bg); color: var(--hero-ink);
+      border-radius: var(--radius-lg); padding: 24px;
+      border: 1px solid var(--line); box-shadow: var(--shadow);
+      position: relative; overflow: hidden;
+    }
+    .preview-card .arch-bg {
+      position: absolute; right: -18px; bottom: -18px; width: 150px; height: 150px; opacity: 0.12;
+      pointer-events: none;
+    }
+    .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .mini-tile {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 16px; padding: 12px;
+    }
+    .mini-tile strong { display: block; font-size: 14px; margin-bottom: 2px; color: #FAF6F0; }
+    .mini-tile span { font-size: 12px; color: #C5B9AE; }
+
+    /* Sections */
+    section { padding: 36px 0; }
+    .sec-label {
+      text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: 700;
+      color: var(--accent-deep); margin-bottom: 6px;
+    }
+    h2 { font-size: clamp(24px, 3.6vw, 32px); letter-spacing: -0.02em; margin: 0 0 12px; }
+    .sec-desc { color: var(--muted); margin: 0 0 24px; max-width: 64ch; }
+
+    /* Mode comparison cards */
+    .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow);
+    }
+    .card.featured { border-color: var(--accent); }
+    .tag {
+      display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px;
+      border-radius: 999px; margin-bottom: 10px;
+    }
+    .tag-ok { background: var(--ok-tint); color: var(--ok); }
+    .tag-muted { background: var(--sunken); color: var(--muted); }
+    .card h3 { margin: 0 0 8px; font-size: 20px; }
+    .feat-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+    .feat-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+    .check { color: var(--ok); font-weight: 800; flex-shrink: 0; }
+    .plus { color: var(--accent-deep); font-weight: 800; flex-shrink: 0; }
+
+    /* Step-by-step Gemini Guide */
+    .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .step-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius-md); padding: 20px; position: relative;
+    }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--accent-tint); color: var(--accent-deep);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; margin-bottom: 10px;
+    }
+    .step-card h3 { margin: 0 0 6px; font-size: 17px; }
+    .step-card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .mock-bar {
+      margin-top: 12px; background: var(--sunken); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px; color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+
+    /* Security / FAQ */
+    .faq { display: grid; gap: 12px; }
+    details {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius-md); padding: 16px 20px;
+    }
+    summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--accent-deep); font-size: 20px; font-weight: 600; }
+    details[open] summary::after { content: "−"; }
+    details p { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 28px 0 44px; margin-top: 24px;
+      font-size: 13px; color: var(--muted);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .hero, .modes, .steps { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding-top: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a href="#top" class="brand">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4.5,21.5 L4.5,10 A7.5,7.5 0 0,1 19.5,10 L19.5,21.5 Z" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4.5,17.4 H19.5" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M9.2,17.4 V13.7 H19.5" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14.0,13.7 V10.0 H19.5" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Teras</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#modes" data-i18n="nav_modes">Dua Mode</a>
+        <a href="#gemini-key" data-i18n="nav_gemini">Gemini Key</a>
+        <a href="#remote-desktop" data-i18n="nav_remote">Remote Desktop</a>
+        <a href="#install" data-i18n="nav_install">Install APK</a>
+        <a href="https://github.com/DwikiIqbal/teras" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="controls">
+        <button class="pill-btn" id="langBtn" type="button" aria-label="Switch language">EN</button>
+        <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle light/dark">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <span class="badge"><span class="dot"></span> <span data-i18n="badge">v1.1.0 · Kini Bisa Tanpa Server!</span></span>
+        <h1 data-i18n="hero_title">Satu ruang tenang untuk Duit, Tugas, Catatan, Scan &amp; Agent AI.</h1>
+        <p class="lead" data-i18n="hero_lead">
+          Teras adalah Personal Life Command Center open-source untuk Android. Install APK-nya dan langsung pakai di HP tanpa perlu setup server Docker — atau hubungkan ke server pribadi kapan saja.
+        </p>
+        <div class="cta-row">
+          <a class="btn-primary" href="https://github.com/DwikiIqbal/teras/releases/download/v1.1.0/teras-v1.1.0.apk">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="cta_apk">Unduh APK v1.1.0</span>
+          </a>
+          <a class="btn-secondary" href="#gemini-key" data-i18n="cta_guide">Cara Dapat Gemini API Key (Gratis)</a>
+        </div>
+        <p class="meta-line" data-i18n="hero_meta">
+          Android 10+ (API 29) · Apache 2.0 Open Source · Tanpa iklan, tanpa pelacak ·
+          <a href="https://github.com/DwikiIqbal/teras/releases/tag/v1.1.0" target="_blank" rel="noopener">Release Notes</a>
+        </p>
+      </div>
+
+      <div class="preview-card" aria-label="Teras Standalone overview">
+        <svg class="arch-bg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4.5,21.5 L4.5,10 A7.5,7.5 0 0,1 19.5,10 L19.5,21.5 Z" stroke="#F0854E" stroke-width="1.6"/>
+          <path d="M4.5,17.4 H19.5 M9.2,17.4 V13.7 H19.5 M14.0,13.7 V10.0 H19.5" stroke="#F0854E" stroke-width="1.6"/>
+        </svg>
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#F0854E;font-weight:700;" data-i18n="card_kicker">SIAP PAKAI DI HP · OFFLINE-FIRST</div>
+        <div style="font-size:21px;font-weight:700;margin-top:4px;" data-i18n="card_title">Semua fitur inti jalan lokal</div>
+        <div class="preview-grid">
+          <div class="mini-tile">
+            <strong>Duit + Auto-Capture</strong>
+            <span data-i18n="tile_duit">Catat manual, quick-text &amp; baca notif pembayaran di HP</span>
+          </div>
+          <div class="mini-tile">
+            <strong>Tugas &amp; Catatan</strong>
+            <span data-i18n="tile_notes">Deadline bahasa alami &amp; catatan ala Google Keep</span>
+          </div>
+          <div class="mini-tile">
+            <strong>Scan &amp; Arsip PDF</strong>
+            <span data-i18n="tile_scan">ML Kit Scanner tersimpan rapi dalam folder di HP</span>
+          </div>
+          <div class="mini-tile">
+            <strong>Agent AI (BYOK)</strong>
+            <span data-i18n="tile_agent">Pakai Gemini API Key gratis milikmu sendiri</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Modes -->
+    <section id="modes">
+      <div class="sec-label" data-i18n="modes_kicker">DUA PILIHAN MODE</div>
+      <h2 data-i18n="modes_title">Mulai tanpa server, upgrade ke self-hosted kapan saja.</h2>
+      <p class="sec-desc" data-i18n="modes_desc">
+        Saat pertama membuka Teras v1.1.0, kamu langsung memilih mode yang paling pas. Kedua mode bisa diganti kapan saja di menu Pengaturan.
+      </p>
+      <div class="modes">
+        <article class="card featured">
+          <span class="tag tag-ok" data-i18n="m1_tag">Direkomendasikan · 1-Tap Langsung Pakai</span>
+          <h3 data-i18n="m1_title">Pakai di HP Saja (Tanpa Server)</h3>
+          <p style="color:var(--muted);font-size:14px;margin:0;" data-i18n="m1_sub">
+            Cocok untuk semua orang yang hanya ingin mengunduh APK dan langsung memakainya secara privat di HP.
+          </p>
+          <ul class="feat-list">
+            <li><span class="check">✓</span><span data-i18n="m1_f1"><strong>Duit lengkap:</strong> pengeluaran, pemasukan, transfer, target tabungan, investasi, budget, grafik, dan auto-capture notifikasi pembayaran (opsional).</span></li>
+            <li><span class="check">✓</span><span data-i18n="m1_f2"><strong>Tugas &amp; Catatan:</strong> parser tanggal Indonesia ("besok 14:30") dan editor catatan &amp; checklist layar penuh ala Google Keep.</span></li>
+            <li><span class="check">✓</span><span data-i18n="m1_f3"><strong>Scan &amp; Arsip PDF:</strong> scan kamera ML Kit langsung tersimpan di folder lokal HP.</span></li>
+            <li><span class="check">✓</span><span data-i18n="m1_f4"><strong>Agent AI (BYOK Gemini):</strong> pasang Gemini API Key gratis dari Google AI Studio untuk Briefing, Analisis Duit, dan bantu Tugas.</span></li>
+            <li><span class="check">✓</span><span data-i18n="m1_f5"><strong>Remote Desktop Langsung &amp; Personalisasi:</strong> kendalikan laptop Windows via Tailscale/LAN langsung dari Pengaturan (dengan keyboard + tombol Space, touchpad, clipboard &amp; transfer file), plus 13 combo warna Light/Dark, Color Box 2D, dan App Lock.</span></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="tag tag-muted" data-i18n="m2_tag">Opsional · Docker + Tailscale</span>
+          <h3 data-i18n="m2_title">Sambungkan Server Pribadi</h3>
+          <p style="color:var(--muted);font-size:14px;margin:0;" data-i18n="m2_sub">
+            Untuk power user yang menjalankan backend FastAPI Teras di mini-PC / VPS pribadi.
+          </p>
+          <ul class="feat-list">
+            <li><span class="plus">+</span><span data-i18n="m2_f1"><strong>Semua fitur Mode Lokal</strong> tersinkron otomatis ke database SQLite server pribadimu.</span></li>
+            <li><span class="plus">+</span><span data-i18n="m2_f2"><strong>Agent 24/7 &amp; Cron terjadwal</strong> dengan akses workspace dan kartu izin (Approval) aman.</span></li>
+            <li><span class="plus">+</span><span data-i18n="m2_f3"><strong>Sinkronisasi LMS otomatis</strong> (Moodle / V-Class / iCal) dan pengingat deadline.</span></li>
+            <li><span class="plus">+</span><span data-i18n="m2_f4"><strong>Pantau &amp; Remote Desktop Laptop</strong> langsung dari HP lewat jalur terenkripsi Tailscale.</span></li>
+            <li><span class="plus">+</span><span data-i18n="m2_f5"><strong>Parser struk foto &amp; Gmail inbox</strong> otomatis di server.</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Gemini API Key Guide -->
+    <section id="gemini-key">
+      <div class="sec-label" data-i18n="gk_kicker">PANDUAN AGENT TANPA SERVER (BYOK)</div>
+      <h2 data-i18n="gk_title">Cara Mendapatkan Gemini API Key Gratis (2 Menit)</h2>
+      <p class="sec-desc" data-i18n="gk_desc">
+        Agar tab <strong>Agent</strong> dan tombol kontekstual (Briefing, Analisis Duit, Olah Catatan) bekerja tanpa server, kamu cukup memasang Gemini API Key gratis dari Google AI Studio.
+      </p>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3 data-i18n="s1_t">Buka Google AI Studio</h3>
+          <p data-i18n="s1_p">Buka halaman API Keys resmi Google AI Studio dan login menggunakan akun Google biasa (tidak butuh kartu kredit untuk free tier).</p>
+          <div class="mock-bar">
+            <span>https://aistudio.google.com/apikey</span>
+            <a class="copy-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i18n="s1_btn">Buka ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3 data-i18n="s2_t">Klik "Create API key"</h3>
+          <p data-i18n="s2_p">Tekan tombol biru <strong>Create API key</strong>. Jika diminta memilih project, klik <em>Create API key in new project</em>. Dalam beberapa detik, key baru langsung muncul.</p>
+          <div class="mock-bar">
+            <span style="color:var(--accent-deep);font-weight:700;">+ Create API key → New Project</span>
+            <span style="font-size:11px;color:var(--ok);">FREE TIER</span>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3 data-i18n="s3_t">Salin Key (diawali AIza...)</h3>
+          <p data-i18n="s3_p">Tekan tombol <strong>Copy</strong> di sebelah API key milikmu. Jaga kerahasiaan key ini — jangan dibagikan di chat publik atau screenshot.</p>
+          <div class="mock-bar">
+            <span>AIzaSy••••••••••••••••••••••••••••••</span>
+            <span style="font-size:11px;color:var(--muted);">~39 karakter</span>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3 data-i18n="s4_t">Tempel di Teras → Agent / Pengaturan</h3>
+          <p data-i18n="s4_p">Buka tab <strong>Agent</strong> (atau <strong>Pengaturan → Gemini API Key</strong>) di Teras, tempel key-nya, lalu ketuk <strong>Simpan &amp; Aktifkan Agent</strong>. Selesai!</p>
+          <div class="mock-bar">
+            <span data-i18n="s4_mock">Model default: Gemini 2.5 Flash (Cepat &amp; Gratis)</span>
+            <span style="font-size:11px;color:var(--ok);">Keystore AES-GCM</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;" class="faq">
+        <details>
+          <summary data-i18n="faq1_q">Apakah Gemini API Key saya aman disimpan di Teras?</summary>
+          <p data-i18n="faq1_a">Ya. API Key dienkripsi memakai AES-256-GCM dengan kunci yang tersimpan di Android Keystore HP-mu. Saat kamu mengirim chat, HP langsung menghubungi server resmi Google (generativelanguage.googleapis.com) tanpa melewati server perantara mana pun.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq2_q">Apakah Gemini API gratis? Ada batas pemakaiannya?</summary>
+          <p data-i18n="faq2_a">Google menyediakan Free Tier di Google AI Studio untuk model Gemini Flash (seperti Gemini 2.5 Flash dan Gemini 3.5 Flash-Lite) dengan kuota harian yang sangat cukup untuk pemakaian pribadi. Jika suatu saat muncul pesan kuota (429), kamu bisa mengganti model lewat chip model di composer Agent atau menunggu beberapa menit.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq3_q">Bagaimana cara mengaktifkan auto-capture notifikasi pembayaran di Mode Tanpa Server?</summary>
+          <p data-i18n="faq3_a">Opsional! Buka Pengaturan → Izin baca notifikasi → aktifkan Teras. Untuk Android 15+, buka Info Aplikasi → ikon titik tiga (⋮) kanan atas → Izinkan setelan terbatas (Allow restricted settings). Teras hanya membaca notifikasi dari 13 aplikasi bank/e-wallet terdaftar untuk mencatat nominal transaksi secara lokal di HP.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Remote Desktop Guide -->
+    <section id="remote-desktop">
+      <div class="sec-label" data-i18n="rd_kicker">REMOTE DESKTOP LAPTOP (WINDOWS)</div>
+      <h2 data-i18n="rd_title">Cara Setup Remote Desktop Laptop di Teras</h2>
+      <p class="sec-desc" data-i18n="rd_desc">
+        Teras sudah membawa fitur <strong>Remote Desktop</strong> bawaan dengan touchpad, pinch-to-zoom, tombol pintas lengkap (termasuk <strong>Space</strong>, Ctrl, Alt, Tab, Esc, Panah), sinkronisasi clipboard, dan transfer file hingga 100 MB. Bisa dipakai <strong>langsung tanpa Docker server</strong> maupun lewat Server Pribadi!
+      </p>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3 data-i18n="rd1_t">Pasang Tailscale di Laptop &amp; HP</h3>
+          <p data-i18n="rd1_p">Install <strong>Tailscale</strong> gratis di Windows laptop dan di HP Android-mu, lalu login dengan akun yang sama agar keduanya terhubung privat &amp; terenkripsi (bisa diakses dari mana saja tanpa port forwarding).</p>
+          <div class="mock-bar">
+            <span>https://tailscale.com/download</span>
+            <a class="copy-btn" href="https://tailscale.com/download" target="_blank" rel="noopener" data-i18n="s1_btn">Buka ↗</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3 data-i18n="rd2_t">Jalankan Script Setup di Laptop Windows</h3>
+          <p data-i18n="rd2_p">Clone/unduh folder <code>laptop-agent/</code> dari repo Teras, lalu jalankan PowerShell (Administrator) sekali saja. Script otomatis memasang TightVNC (loopback-only aman) + agen WebSocket <code>teras_laptop_agent.py</code>.</p>
+          <div class="mock-bar">
+            <span>.\install_laptop.ps1 -LaptopSecret "rahasia1" -VncToken "token-vnc-kamu"</span>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3 data-i18n="rd3_t">Ekspos HTTPS Privat via Tailscale Serve</h3>
+          <p data-i18n="rd3_p">Jalankan 1 perintah ini di PowerShell laptop untuk membuka jalur WebSocket terenkripsi (<code>wss://</code>) khusus di tailnet pribadimu:</p>
+          <div class="mock-bar">
+            <span>tailscale serve --bg --https=8790 http://127.0.0.1:8790</span>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3 data-i18n="rd4_t">Hubungkan dari Aplikasi Teras</h3>
+          <p data-i18n="rd4_p">Di Mode Tanpa Server, buka <strong>Pengaturan → Remote Desktop Laptop (Langsung)</strong>, masukkan URL <code>wss://nama-laptop.tailnet.ts.net:8790/vnc</code> dan <code>VncToken</code> milikmu, lalu ketuk <strong>Buka Remote Desktop</strong>! (Di Mode Server Pribadi, laptop muncul otomatis 1-tap di Ringkasan &amp; Agent.)</p>
+          <div class="mock-bar">
+            <span>wss://nama-laptop.tailnet.ts.net:8790/vnc</span>
+            <span style="font-size:11px;color:var(--ok);">TLS + Token</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;" class="faq">
+        <details>
+          <summary data-i18n="rdfaq1_q">Apakah koneksi Remote Desktop Teras aman dari publik?</summary>
+          <p data-i18n="rdfaq1_a">Ya. TightVNC dikunci ke <code>127.0.0.1</code> (loopback only, tidak terbuka ke Wi-Fi/internet). Agen WebSocket mewajibkan token rahasia milikmu sendiri (<code>PP_LAPTOP_VNC_TOKEN</code>) dan hanya terekspos di dalam jaringan privat Tailscale kamu.</p>
+        </details>
+        <details>
+          <summary data-i18n="rdfaq2_q">Apakah Remote Desktop ini terhubung ke server developer?</summary>
+          <p data-i18n="rdfaq2_a">Tidak sama sekali! Teras adalah aplikasi open-source 100% milikmu sendiri — tidak ada server developer, tidak ada relay pihak ketiga, dan tidak ada akun default yang tertanam di dalam APK.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Install APK -->
+    <section id="install">
+      <div class="sec-label" data-i18n="inst_kicker">INSTALASI ANDROID</div>
+      <h2 data-i18n="inst_title">Cara Install Teras v1.1.0 APK</h2>
+      <div class="card">
+        <ol style="margin:0;padding-left:20px;display:grid;gap:10px;font-size:15px;">
+          <li data-i18n="i1">Ketuk tombol <strong>Unduh APK v1.1.0</strong> di atas (atau melalui halaman <a href="https://github.com/DwikiIqbal/teras/releases/tag/v1.1.0" target="_blank" rel="noopener">GitHub Releases</a>).</li>
+          <li data-i18n="i2">Buka file <code>teras-v1.1.0.apk</code> yang sudah selesai diunduh. Jika Android meminta izin <em>Install unknown apps</em> untuk browser/File Manager, izinkan terlebih dahulu.</li>
+          <li data-i18n="i3">Setelah terpasang, buka Teras dan pilih <strong>Mulai Tanpa Server</strong> — langsung masuk ke beranda tanpa ribet!</li>
+        </ol>
+        <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;">
+          <a class="btn-primary" href="https://github.com/DwikiIqbal/teras/releases/download/v1.1.0/teras-v1.1.0.apk" data-i18n="cta_apk">Unduh APK v1.1.0</a>
+          <a class="btn-secondary" href="https://github.com/DwikiIqbal/teras" target="_blank" rel="noopener" data-i18n="btn_repo">Lihat Kode Sumber di GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;width:100%;">
+      <span>Teras · Open-source Personal Life Command Center by <a href="https://github.com/DwikiIqbal" target="_blank" rel="noopener">Dwiki Iqbal</a></span>
+      <span>Apache License 2.0 · <a href="https://github.com/DwikiIqbal/teras/issues" target="_blank" rel="noopener">Report Issue / Feedback</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      en: {
+        nav_modes: "Two Modes",
+        nav_gemini: "Gemini Key",
+        nav_remote: "Remote Desktop",
+        nav_install: "Install APK",
+        badge: "v1.1.0 · Now Works Without a Server!",
+        hero_title: "One calm space for Finance, Tasks, Notes, PDF Scans & AI Agent.",
+        hero_lead: "Teras is an open-source Personal Life Command Center for Android. Download the APK and use it straight on your phone with zero server setup — or connect a self-hosted server anytime.",
+        cta_apk: "Download APK v1.1.0",
+        cta_guide: "Get Free Gemini API Key",
+        hero_meta: "Android 10+ (API 29) · Apache 2.0 Open Source · Zero ads, zero trackers · ",
+        card_kicker: "READY ON YOUR PHONE · OFFLINE-FIRST",
+        card_title: "All core modules run locally",
+        tile_duit: "Manual entries, quick-text & optional payment notification auto-capture",
+        tile_notes: "Natural-date deadlines & full-screen Google Keep-style notes",
+        tile_scan: "ML Kit camera scanner saved neatly in local folders",
+        tile_agent: "Bring your own free Gemini API Key (Keystore encrypted)",
+        modes_kicker: "TWO WAYS TO RUN",
+        modes_title: "Start without a server, upgrade to self-hosted anytime.",
+        modes_desc: "On first launch in Teras v1.1.0, pick the mode that fits you best. You can switch anytime in Settings.",
+        m1_tag: "Recommended · 1-Tap Start",
+        m1_title: "On-Device Only (No Server)",
+        m1_sub: "Ideal for anyone who just wants to download the APK and use Teras privately on their phone.",
+        m1_f1: "<strong>Full Finance (Duit):</strong> expenses, income, transfers, saving goals, investments, monthly budget, charts, and optional payment notification auto-capture.",
+        m1_f2: "<strong>Tasks &amp; Notes:</strong> quick date parser and full-screen Google Keep-style notes &amp; checklists.",
+        m1_f3: "<strong>Scan &amp; PDF Archive:</strong> ML Kit document scanner saved directly into local nested folders.",
+        m1_f4: "<strong>AI Agent (BYOK Gemini):</strong> paste a free Google AI Studio API Key for Daily Briefing, Spending Analysis, and Task assistance.",
+        m1_f5: "<strong>Direct Remote Desktop &amp; Customization:</strong> control your Windows laptop over Tailscale/LAN straight from Settings (full keyboard with Space, touchpad, clipboard &amp; file transfer), plus 13 Light/Dark palettes, 2D Color Box, and biometric App Lock.",
+        m2_tag: "Optional · Docker + Tailscale",
+        m2_title: "Connect Self-Hosted Server",
+        m2_sub: "For power users running the Teras FastAPI backend on a home mini-PC or VPS.",
+        m2_f1: "<strong>Everything in Standalone Mode</strong> synced to your private SQLite server database.",
+        m2_f2: "<strong>24/7 Agent &amp; Cron automations</strong> with workspace file access and approval cards.",
+        m2_f3: "<strong>Automatic Campus LMS sync</strong> (Moodle / V-Class / iCal) with deadline reminders.",
+        m2_f4: "<strong>Remote Laptop Monitor &amp; Desktop</strong> right from your phone over Tailscale.",
+        m2_f5: "<strong>Receipt OCR &amp; Gmail inbox</strong> parsing on the server.",
+        gk_kicker: "STANDALONE AGENT GUIDE (BYOK)",
+        gk_title: "How to Get a Free Gemini API Key (2 Minutes)",
+        gk_desc: "To enable the <strong>Agent</strong> tab and contextual 1-tap bridges without a server, grab a free Gemini API Key from Google AI Studio.",
+        s1_t: "Open Google AI Studio",
+        s1_p: "Visit the official Google AI Studio API Keys page and sign in with any Google account (no credit card needed for the free tier).",
+        s1_btn: "Open ↗",
+        s2_t: "Click \"Create API key\"",
+        s2_p: "Tap the blue <strong>Create API key</strong> button. If prompted, choose <em>Create API key in new project</em>. Your key is generated in seconds.",
+        s3_t: "Copy Your Key (starts with AIza...)",
+        s3_p: "Click <strong>Copy</strong> next to your newly created key. Keep it private — never share it publicly or in screenshots.",
+        s4_t: "Paste in Teras → Agent or Settings",
+        s4_p: "Open the <strong>Agent</strong> tab (or <strong>Settings → Gemini API Key</strong>) inside Teras, paste your key, and tap <strong>Save &amp; Activate</strong>. Done!",
+        s4_mock: "Default model: Gemini 2.5 Flash (Fast & Free)",
+        faq1_q: "Is my Gemini API Key stored safely inside Teras?",
+        faq1_a: "Yes. Your key is encrypted with AES-256-GCM backed by Android Keystore on your device. Requests go directly from your phone to Google's official endpoint (generativelanguage.googleapis.com) with no middleman server.",
+        faq2_q: "Is the Gemini API free? Are there rate limits?",
+        faq2_a: "Google AI Studio offers a generous Free Tier for Gemini Flash models (Gemini 2.5 Flash & Gemini 3.5 Flash-Lite) that easily covers daily personal usage. If you ever hit a temporary 429 rate limit, switch models in the Agent composer or wait a moment.",
+        faq3_q: "How do I enable automatic payment notification capture in Standalone Mode?",
+        faq3_a: "Optional! Go to Settings → Notification access and enable Teras. On Android 15+, open App Info → top-right menu (⋮) → Allow restricted settings. Teras only inspects notifications from 13 allowlisted banking/e-wallet apps locally on your device.",
+        rd_kicker: "REMOTE DESKTOP LAPTOP (WINDOWS)",
+        rd_title: "How to Set Up Laptop Remote Desktop in Teras",
+        rd_desc: "Teras includes a built-in <strong>Remote Desktop</strong> viewer with touchpad mode, pinch-to-zoom, full keyboard bar (including <strong>Space</strong>, Ctrl, Alt, Tab, Esc, Arrows), clipboard sync, and file transfer up to 100 MB. Works <strong>directly without a Docker server</strong> or via your Self-Hosted Server!",
+        rd1_t: "Install Tailscale on Laptop & Phone",
+        rd1_p: "Install free <strong>Tailscale</strong> on your Windows laptop and Android phone, then sign in with the same account for an encrypted private mesh (works from anywhere with no port forwarding).",
+        rd2_t: "Run Setup Script on Windows Laptop",
+        rd2_p: "Download the <code>laptop-agent/</code> folder from the Teras repo and run PowerShell (Administrator) once. It installs loopback-hardened TightVNC + the <code>teras_laptop_agent.py</code> WebSocket relay.",
+        rd3_t: "Expose Private HTTPS via Tailscale Serve",
+        rd3_p: "Run this single command in PowerShell on your laptop to publish an encrypted <code>wss://</code> endpoint strictly inside your own tailnet:",
+        rd4_t: "Connect from the Teras App",
+        rd4_p: "In Standalone Mode, open <strong>Settings → Direct Remote Desktop</strong>, enter <code>wss://your-laptop.your-tailnet.ts.net:8790/vnc</code> and your own <code>VncToken</code>, then tap <strong>Open Remote Desktop</strong>! (In Self-Hosted Server Mode, your laptop appears 1-tap on Home & Agent.)",
+        rdfaq1_q: "Is Teras Remote Desktop safe from the public internet?",
+        rdfaq1_a: "Yes. TightVNC is locked to <code>127.0.0.1</code> (loopback-only). The WebSocket bridge requires your own secret token (<code>PP_LAPTOP_VNC_TOKEN</code>) and is only reachable inside your private Tailscale network.",
+        rdfaq2_q: "Does this APK connect to the developer's server?",
+        rdfaq2_a: "Never! Teras is 100% open source and self-owned — zero developer servers, zero third-party relays, and zero hardcoded personal URLs or accounts inside the APK.",
+        inst_kicker: "ANDROID INSTALLATION",
+        inst_title: "How to Install Teras v1.1.0 APK",
+        i1: "Tap <strong>Download APK v1.1.0</strong> above (or download from <a href=\"https://github.com/DwikiIqbal/teras/releases/tag/v1.1.0\" target=\"_blank\" rel=\"noopener\">GitHub Releases</a>).",
+        i2: "Open the downloaded <code>teras-v1.1.0.apk</code> file. If Android asks for <em>Install unknown apps</em> permission, allow it for your browser/file manager.",
+        i3: "Launch Teras and tap <strong>Mulai Tanpa Server</strong> — you're straight into the app!",
+        btn_repo: "View Source Code on GitHub"
+      }
+    };
+
+    const origId = {};
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      origId[el.dataset.i18n] = el.innerHTML;
+    });
+
+    let lang = "id";
+    const langBtn = document.getElementById("langBtn");
+    langBtn.addEventListener("click", () => {
+      lang = lang === "id" ? "en" : "id";
+      document.documentElement.lang = lang;
+      langBtn.textContent = lang === "id" ? "EN" : "ID";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        el.innerHTML = lang === "en" && I18N.en[key] ? I18N.en[key] : origId[key];
+      });
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "dark" ? "Light" : "Dark";
+    });
+  </script>
+</body>
+</html>

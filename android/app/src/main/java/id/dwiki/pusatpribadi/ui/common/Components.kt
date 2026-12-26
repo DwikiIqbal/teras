@@ -73,11 +73,11 @@ fun BodyText(text: String, muted: Boolean = true) {
 }
 
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun PrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier) {
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = PusatColors.orangeDeep,
             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -86,11 +86,11 @@ fun PrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
 }
 
 @Composable
-fun SecondaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun SecondaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier) {
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = PusatColors.orangeDeep),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }

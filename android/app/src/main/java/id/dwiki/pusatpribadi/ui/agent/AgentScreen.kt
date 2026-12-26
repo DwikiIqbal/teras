@@ -1,5 +1,7 @@
 ﻿package id.dwiki.pusatpribadi.ui.agent
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -68,10 +70,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.dwiki.pusatpribadi.data.remote.AgentSessionDto
+import id.dwiki.pusatpribadi.ui.common.PrimaryButton
+import id.dwiki.pusatpribadi.ui.common.SecondaryButton
 import id.dwiki.pusatpribadi.ui.components.SparkOrbitSilhouette
 import id.dwiki.pusatpribadi.ui.theme.LocalUiStyle
 import id.dwiki.pusatpribadi.ui.theme.PusatColors
@@ -90,6 +96,15 @@ private val STARTER_PROMPTS = listOf(
     "Bantu susun ide konten & rencana kerja hari ini",
 )
 
+private val STANDALONE_STARTER_PROMPTS = listOf(
+    "Rangkum pengeluaran bulan ini & kasih saran hemat",
+    "Bantu prioritaskan daftar tugas aktifku hari ini",
+    "Susun rencana kerja & target mingguan yang realistis",
+)
+
+const val GEMINI_STUDIO_URL = "https://aistudio.google.com/apikey"
+const val TERAS_GEMINI_GUIDE_URL = "https://dwikiiqbal.github.io/teras/#gemini-key"
+
 /**
  * Antigravity-App-familiar layout (left session/cron drawer, streaming Markdown chat canvas,
  * inline approval cards, model/mode composer, and auxiliary bottom sheet) styled in Teras v3.
@@ -103,8 +118,12 @@ fun AgentScreen(
     onOpenRemoteLaptop: (wsUrl: String, token: String, hostname: String) -> Unit = { _, _, _ -> },
     onDisconnectRemoteLaptop: () -> Unit = {},
     onOpenSettings: (() -> Unit)? = null,
+    isStandalone: Boolean = false,
+    hasGeminiKey: Boolean = true,
+    onSaveGeminiKey: ((String) -> Unit)? = null,
 ) {
     val state by vm.state.collectAsState()
+    val context = LocalContext.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -118,6 +137,8 @@ fun AgentScreen(
     var menuForSession by remember { mutableStateOf<String?>(null) }
     var renameTarget by remember { mutableStateOf<AgentSessionDto?>(null) }
     var renameDraft by remember { mutableStateOf("") }
+    var geminiKeyDraft by remember { mutableStateOf("") }
+    var geminiKeyError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { vm.refreshAll() }
     LaunchedEffect(openLaptopSheetTick) {
@@ -267,40 +288,42 @@ fun AgentScreen(
                             }
                         }
 
-                        item {
-                            Spacer(Modifier.height(8.dp))
-                            HorizontalDivider(color = PusatColors.lineSoft)
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Icon(Icons.Outlined.Schedule, contentDescription = null, tint = PusatColors.textMuted, modifier = Modifier.size(16.dp))
-                                    Text("Jadwal (Cron)", style = MaterialTheme.typography.labelLarge, color = PusatColors.textMuted)
-                                }
-                                IconButton(onClick = { showNewCron = true }) {
-                                    Icon(Icons.Outlined.Add, contentDescription = "Tambah Cron", tint = PusatColors.orangeDeep)
+                        if (!isStandalone) {
+                            item {
+                                Spacer(Modifier.height(8.dp))
+                                HorizontalDivider(color = PusatColors.lineSoft)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Icon(Icons.Outlined.Schedule, contentDescription = null, tint = PusatColors.textMuted, modifier = Modifier.size(16.dp))
+                                        Text("Jadwal (Cron)", style = MaterialTheme.typography.labelLarge, color = PusatColors.textMuted)
+                                    }
+                                    IconButton(onClick = { showNewCron = true }) {
+                                        Icon(Icons.Outlined.Add, contentDescription = "Tambah Cron", tint = PusatColors.orangeDeep)
+                                    }
                                 }
                             }
-                        }
 
-                        items(state.crons, key = { it.id }) { cron ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(cron.name, style = MaterialTheme.typography.bodySmall, color = PusatColors.textInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(cron.cronExpr, style = MaterialTheme.typography.labelSmall, color = PusatColors.textMuted)
+                            items(state.crons, key = { it.id }) { cron ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(cron.name, style = MaterialTheme.typography.bodySmall, color = PusatColors.textInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(cron.cronExpr, style = MaterialTheme.typography.labelSmall, color = PusatColors.textMuted)
+                                    }
+                                    IconButton(onClick = { vm.runCronNow(cron.id) }, modifier = Modifier.size(34.dp)) {
+                                        Icon(Icons.Outlined.PlayArrow, contentDescription = "Run now", tint = PusatColors.orangeDeep, modifier = Modifier.size(18.dp))
+                                    }
+                                    IconButton(onClick = { vm.deleteCron(cron.id) }, modifier = Modifier.size(34.dp)) {
+                                        Icon(Icons.Outlined.Delete, contentDescription = "Hapus cron", tint = PusatColors.textMuted, modifier = Modifier.size(16.dp))
+                                    }
+                                    Switch(checked = cron.enabled, onCheckedChange = { vm.toggleCron(cron) })
                                 }
-                                IconButton(onClick = { vm.runCronNow(cron.id) }, modifier = Modifier.size(34.dp)) {
-                                    Icon(Icons.Outlined.PlayArrow, contentDescription = "Run now", tint = PusatColors.orangeDeep, modifier = Modifier.size(18.dp))
-                                }
-                                IconButton(onClick = { vm.deleteCron(cron.id) }, modifier = Modifier.size(34.dp)) {
-                                    Icon(Icons.Outlined.Delete, contentDescription = "Hapus cron", tint = PusatColors.textMuted, modifier = Modifier.size(16.dp))
-                                }
-                                Switch(checked = cron.enabled, onCheckedChange = { vm.toggleCron(cron) })
                             }
                         }
                     }
@@ -308,9 +331,11 @@ fun AgentScreen(
                     HorizontalDivider(color = PusatColors.lineSoft)
                     Surface(shape = RoundedCornerShape(14.dp), color = PusatColors.bgSunken, modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            val healthLabel = when (state.status.authState) {
-                                "auth_required" -> "Perlu Re-login di Server"
-                                else -> if (state.status.daemonConfigured) "Server Online · 24/7" else "Runner belum diset"
+                            val healthLabel = when {
+                                isStandalone -> if (hasGeminiKey) "Mode Lokal · Gemini BYOK" else "Mode Lokal · Key belum dipasang"
+                                state.status.authState == "auth_required" -> "Perlu Re-login di Server"
+                                state.status.daemonConfigured -> "Server Online · 24/7"
+                                else -> "Runner belum diset"
                             }
                             Text(healthLabel, style = MaterialTheme.typography.labelMedium, color = PusatColors.textInk)
                             state.status.quotaMessage?.let {
@@ -360,7 +385,11 @@ fun AgentScreen(
                                 ),
                         )
                         Text(
-                            "${state.modelDisplayName(state.activeSession?.model)} · ${state.activeSession?.mode ?: "hybrid"}",
+                            if (isStandalone) {
+                                "${state.modelDisplayName(state.activeSession?.model ?: id.dwiki.pusatpribadi.data.local.LocalPusatApi.DEFAULT_BYOK_MODEL)} · BYOK"
+                            } else {
+                                "${state.modelDisplayName(state.activeSession?.model)} · ${state.activeSession?.mode ?: "hybrid"}"
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = PusatColors.textMuted,
                             maxLines = 1,
@@ -368,22 +397,24 @@ fun AgentScreen(
                         )
                     }
                 }
-                IconButton(onClick = { vm.refreshLaptop(); showLaptopSheet = true }) {
-                    Box {
-                        Icon(Icons.Outlined.Computer, contentDescription = "Pantau & Remote Laptop", tint = PusatColors.textInk)
-                        if (state.laptop.online || remoteConnected) {
-                            Box(
-                                Modifier
-                                    .size(8.dp)
-                                    .align(Alignment.TopEnd)
-                                    .clip(CircleShape)
-                                    .background(if (remoteConnected) PusatColors.orangeMain else PusatColors.statusOk),
-                            )
+                if (!isStandalone) {
+                    IconButton(onClick = { vm.refreshLaptop(); showLaptopSheet = true }) {
+                        Box {
+                            Icon(Icons.Outlined.Computer, contentDescription = "Pantau & Remote Laptop", tint = PusatColors.textInk)
+                            if (state.laptop.online || remoteConnected) {
+                                Box(
+                                    Modifier
+                                        .size(8.dp)
+                                        .align(Alignment.TopEnd)
+                                        .clip(CircleShape)
+                                        .background(if (remoteConnected) PusatColors.orangeMain else PusatColors.statusOk),
+                                )
+                            }
                         }
                     }
-                }
-                IconButton(onClick = { showAux = true }) {
-                    Icon(Icons.AutoMirrored.Outlined.ViewSidebar, contentDescription = "Files & Cron Runs", tint = PusatColors.textInk)
+                    IconButton(onClick = { showAux = true }) {
+                        Icon(Icons.AutoMirrored.Outlined.ViewSidebar, contentDescription = "Files & Cron Runs", tint = PusatColors.textInk)
+                    }
                 }
                 if (onOpenSettings != null) {
                     IconButton(onClick = onOpenSettings) {
@@ -443,44 +474,140 @@ fun AgentScreen(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             ) {
                 if (state.messages.isEmpty()) {
-                    item {
-                        Surface(
-                            shape = RoundedCornerShape(26.dp),
-                            color = PusatColors.bgSurface,
-                            border = if (isSiluet) BorderStroke(1.dp, PusatColors.lineSoft) else null,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Box(modifier = Modifier.fillMaxWidth()) {
-                                if (isSiluet) {
-                                    SparkOrbitSilhouette(
-                                        color = PusatColors.orangeMain.copy(alpha = 0.16f),
-                                        modifier = Modifier.align(Alignment.TopEnd).padding(14.dp).size(76.dp),
-                                    )
-                                }
-                                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Text("Antigravity 24/7 siap.", style = MaterialTheme.typography.titleMedium, color = PusatColors.textInk)
+                    if (isStandalone && !hasGeminiKey && onSaveGeminiKey != null) {
+                        item {
+                            Surface(
+                                shape = RoundedCornerShape(26.dp),
+                                color = PusatColors.bgSurface,
+                                border = BorderStroke(1.dp, PusatColors.lineSoft),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(20.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
                                     Text(
-                                        "Tanya riset web, kerjakan repo di /workspace, bikin konten, atau jadwalkan cron otomatis.",
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        "Aktifkan Agent AI (Gratis · Tanpa Server)",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = PusatColors.textInk,
+                                    )
+                                    Text(
+                                        "Di Mode Tanpa Server, Agent langsung menghubungi Google Gemini menggunakan API Key gratis milikmu sendiri. Key dienkripsi di Android Keystore HP-mu.",
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = PusatColors.textMuted,
                                     )
-                                    if (isSiluet) {
-                                        FlowRow(
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = PusatColors.bgSunken,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp),
                                         ) {
-                                            STARTER_PROMPTS.forEach { starter ->
-                                                Surface(
-                                                    shape = RoundedCornerShape(14.dp),
-                                                    color = PusatColors.bgSunken,
-                                                    modifier = Modifier.clickable { vm.sendMessage(starter) },
-                                                ) {
-                                                    Text(
-                                                        starter,
-                                                        style = MaterialTheme.typography.labelMedium,
-                                                        color = PusatColors.textInk,
-                                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                                    )
+                                            Text("1. Buka Google AI Studio & login akun Google.", style = MaterialTheme.typography.bodySmall, color = PusatColors.textInk)
+                                            Text("2. Ketuk 'Create API key', lalu salin key (AIza...).", style = MaterialTheme.typography.bodySmall, color = PusatColors.textInk)
+                                            Text("3. Tempel key di kolom bawah lalu ketuk Simpan.", style = MaterialTheme.typography.bodySmall, color = PusatColors.textInk)
+                                        }
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        SecondaryButton(
+                                            text = "Buka AI Studio",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                runCatching {
+                                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GEMINI_STUDIO_URL)))
+                                                }
+                                            },
+                                        )
+                                        SecondaryButton(
+                                            text = "Panduan Visual",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                runCatching {
+                                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERAS_GEMINI_GUIDE_URL)))
+                                                }
+                                            },
+                                        )
+                                    }
+                                    OutlinedTextField(
+                                        value = geminiKeyDraft,
+                                        onValueChange = { geminiKeyDraft = it; geminiKeyError = null },
+                                        label = { Text("Gemini API Key") },
+                                        placeholder = { Text("AIzaSy...") },
+                                        visualTransformation = PasswordVisualTransformation(),
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(16.dp),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    geminiKeyError?.let { msg ->
+                                        Text(msg, style = MaterialTheme.typography.bodySmall, color = PusatColors.statusAlert)
+                                    }
+                                    PrimaryButton(
+                                        text = "Simpan & Aktifkan Agent",
+                                        enabled = geminiKeyDraft.trim().length >= 16,
+                                        onClick = {
+                                            val clean = geminiKeyDraft.trim()
+                                            if (clean.length < 16) {
+                                                geminiKeyError = "API key tidak valid — pastikan menyalin seluruh key."
+                                            } else {
+                                                onSaveGeminiKey(clean)
+                                                geminiKeyDraft = ""
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        item {
+                            Surface(
+                                shape = RoundedCornerShape(26.dp),
+                                color = PusatColors.bgSurface,
+                                border = if (isSiluet) BorderStroke(1.dp, PusatColors.lineSoft) else null,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    if (isSiluet) {
+                                        SparkOrbitSilhouette(
+                                            color = PusatColors.orangeMain.copy(alpha = 0.16f),
+                                            modifier = Modifier.align(Alignment.TopEnd).padding(14.dp).size(76.dp),
+                                        )
+                                    }
+                                    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Text(
+                                            if (isStandalone) "Agent Lokal siap." else "Antigravity 24/7 siap.",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = PusatColors.textInk,
+                                        )
+                                        Text(
+                                            if (isStandalone) {
+                                                "Tanya analisis pengeluaran, prioritaskan tugas aktif, atau olah catatan langsung lewat Gemini API Key milikmu."
+                                            } else {
+                                                "Tanya riset web, kerjakan repo di /workspace, bikin konten, atau jadwalkan cron otomatis."
+                                            },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = PusatColors.textMuted,
+                                        )
+                                        if (isSiluet) {
+                                            val starters = if (isStandalone) STANDALONE_STARTER_PROMPTS else STARTER_PROMPTS
+                                            FlowRow(
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                starters.forEach { starter ->
+                                                    Surface(
+                                                        shape = RoundedCornerShape(14.dp),
+                                                        color = PusatColors.bgSunken,
+                                                        modifier = Modifier.clickable { vm.sendMessage(starter) },
+                                                    ) {
+                                                        Text(
+                                                            starter,
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            color = PusatColors.textInk,
+                                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
@@ -537,7 +664,12 @@ fun AgentScreen(
             ) {
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val currentModel = state.activeSession?.model ?: "gemini-4-neon-high"
+                        val defaultModel = if (isStandalone) {
+                            id.dwiki.pusatpribadi.data.local.LocalPusatApi.DEFAULT_BYOK_MODEL
+                        } else {
+                            "gemini-4-neon-high"
+                        }
+                        val currentModel = state.activeSession?.model ?: defaultModel
                         FilterChip(
                             selected = false,
                             onClick = { showModelPicker = true },
@@ -549,12 +681,14 @@ fun AgentScreen(
                                 )
                             },
                         )
-                        val mode = state.activeSession?.mode ?: "hybrid"
-                        FilterChip(
-                            selected = mode == "auto",
-                            onClick = vm::toggleSessionMode,
-                            label = { Text(if (mode == "auto") "Auto" else "Hybrid") },
-                        )
+                        if (!isStandalone) {
+                            val mode = state.activeSession?.mode ?: "hybrid"
+                            FilterChip(
+                                selected = mode == "auto",
+                                onClick = vm::toggleSessionMode,
+                                label = { Text(if (mode == "auto") "Auto" else "Hybrid") },
+                            )
+                        }
                     }
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
@@ -639,9 +773,14 @@ fun AgentScreen(
         NewCronDialog(onDismiss = { showNewCron = false }, onCreate = vm::createCron)
     }
     if (showModelPicker) {
+        val defaultModel = if (isStandalone) {
+            id.dwiki.pusatpribadi.data.local.LocalPusatApi.DEFAULT_BYOK_MODEL
+        } else {
+            "gemini-4-neon-high"
+        }
         ModelPickerSheet(
             models = state.models,
-            selectedModelId = state.activeSession?.model ?: "gemini-4-neon-high",
+            selectedModelId = state.activeSession?.model ?: defaultModel,
             onSelect = vm::setSessionModel,
             onDismiss = { showModelPicker = false },
         )

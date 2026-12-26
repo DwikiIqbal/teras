@@ -5,6 +5,8 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -51,12 +53,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import id.dwiki.pusatpribadi.MainActivity
 import id.dwiki.pusatpribadi.PusatApp
 import id.dwiki.pusatpribadi.capture.AllowedApps
 import id.dwiki.pusatpribadi.capture.PermissionChecks
 import id.dwiki.pusatpribadi.data.settings.SettingsStore
 import id.dwiki.pusatpribadi.debug.SampleExporter
+import id.dwiki.pusatpribadi.remote.LaptopRemoteService
 import id.dwiki.pusatpribadi.sync.SyncScheduler
+import id.dwiki.pusatpribadi.ui.agent.GEMINI_STUDIO_URL
+import id.dwiki.pusatpribadi.ui.agent.TERAS_GEMINI_GUIDE_URL
 import id.dwiki.pusatpribadi.ui.common.BodyText
 import id.dwiki.pusatpribadi.ui.common.CardTitle
 import id.dwiki.pusatpribadi.ui.common.PrimaryButton
@@ -264,6 +270,7 @@ fun SettingsScreen(vm: SettingsViewModel, onOpenServer: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     var url by rememberSaveable(ui.serverUrl) { mutableStateOf(ui.serverUrl) }
     var token by remember { mutableStateOf("") }
+    var geminiKeyDraft by remember { mutableStateOf("") }
     var showSources by rememberSaveable { mutableStateOf(false) }
     var showKustomisasi by rememberSaveable { mutableStateOf(false) }
 
@@ -313,7 +320,7 @@ fun SettingsScreen(vm: SettingsViewModel, onOpenServer: () -> Unit = {}) {
             }
             item {
                 val settingsStore = (context.applicationContext as PusatApp).container.settings
-                val storedName by settingsStore.displayName.collectAsStateWithLifecycle(initialValue = "Dwiki")
+                val storedName by settingsStore.displayName.collectAsStateWithLifecycle(initialValue = "")
                 var nameDraft by rememberSaveable(storedName) { mutableStateOf(storedName) }
                 PusatCard {
                     CardTitle("Nama sapaan")
@@ -322,7 +329,7 @@ fun SettingsScreen(vm: SettingsViewModel, onOpenServer: () -> Unit = {}) {
                         value = nameDraft,
                         onValueChange = { nameDraft = it },
                         label = "Nama",
-                        placeholder = "Contoh: Dwiki",
+                        placeholder = "Contoh: Nama kamu",
                     )
                     SecondaryButton(
                         text = "Simpan nama",
@@ -333,6 +340,168 @@ fun SettingsScreen(vm: SettingsViewModel, onOpenServer: () -> Unit = {}) {
             }
             item {
                 Text("KONEKSI & SERVER", style = MaterialTheme.typography.labelSmall, color = PusatColors.textMuted)
+            }
+        }
+        item {
+            PusatCard {
+                CardTitle("Mode aplikasi")
+                StatusBadge(
+                    ok = true,
+                    okLabel = if (ui.standaloneMode) "Mode Lokal · Tanpa Server" else "Server Pribadi (Self-Hosted)",
+                    missingLabel = "",
+                )
+                BodyText(
+                    if (ui.standaloneMode) {
+                        "Duit, Tugas, Catatan, Scan PDF, dan Agent BYOK berjalan langsung di HP. Kamu bisa sambungkan server pribadi kapan saja."
+                    } else {
+                        "Tersambung ke server pribadi untuk sinkronisasi penuh, LMS kampus, Cron 24/7, dan Remote Desktop."
+                    },
+                )
+                SecondaryButton(
+                    text = if (ui.standaloneMode) "Pindah ke Mode Server Pribadi" else "Pindah ke Mode Tanpa Server",
+                    onClick = {
+                        scope.launch {
+                            if (ui.standaloneMode) vm.disableStandaloneMode() else vm.enableStandaloneMode()
+                        }
+                    },
+                )
+            }
+        }
+        if (ui.standaloneMode) {
+            item {
+                PusatCard {
+                    CardTitle("Gemini API Key (Agent Tanpa Server)")
+                    StatusBadge(
+                        ok = ui.hasGeminiKey,
+                        okLabel = "API Key tersimpan (Keystore)",
+                        missingLabel = "Belum dipasang",
+                    )
+                    BodyText(
+                        "Dipakai oleh Agent saat Mode Tanpa Server. Key dienkripsi di Android Keystore HP-mu dan hanya dikirim langsung ke Google Gemini API.",
+                    )
+                    PusatTextField(
+                        value = geminiKeyDraft,
+                        onValueChange = { geminiKeyDraft = it; vm.clearError() },
+                        label = "Gemini API Key",
+                        placeholder = if (ui.hasGeminiKey) "tersimpan — isi untuk mengganti" else "AIzaSy...",
+                        secret = true,
+                    )
+                    ui.error?.let { Text(it, color = PusatColors.statusAlert, style = MaterialTheme.typography.bodySmall) }
+                    PrimaryButton(
+                        text = "Simpan API Key",
+                        enabled = geminiKeyDraft.isNotBlank(),
+                        onClick = {
+                            scope.launch {
+                                if (vm.saveGeminiKey(geminiKeyDraft)) {
+                                    geminiKeyDraft = ""
+                                }
+                            }
+                        },
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        SecondaryButton(
+                            text = "Buka AI Studio",
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GEMINI_STUDIO_URL)))
+                                }
+                            },
+                        )
+                        SecondaryButton(
+                            text = "Panduan Visual",
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TERAS_GEMINI_GUIDE_URL)))
+                                }
+                            },
+                        )
+                    }
+                    if (ui.hasGeminiKey) {
+                        SecondaryButton(
+                            text = "Hapus API Key",
+                            onClick = { scope.launch { vm.clearGeminiKey() } },
+                        )
+                    }
+                }
+            }
+        }
+        if (ui.standaloneMode) {
+            item {
+                val app = context.applicationContext as PusatApp
+                val savedRemoteUrl by app.container.settings.remoteLaptopUrl.collectAsStateWithLifecycle(initialValue = null)
+                var remoteUrlDraft by rememberSaveable(savedRemoteUrl) { mutableStateOf(savedRemoteUrl.orEmpty()) }
+                var remoteTokenDraft by remember { mutableStateOf("") }
+                var hasSavedRemoteToken by remember { mutableStateOf(false) }
+                var remoteError by remember { mutableStateOf<String?>(null) }
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    hasSavedRemoteToken = !app.container.secrets.getRemoteToken().isNullOrBlank()
+                }
+                PusatCard {
+                    CardTitle("Remote Desktop Laptop (Langsung)")
+                    BodyText(
+                        "Kendalikan laptop Windows langsung via Tailscale atau Wi-Fi lokal tanpa perlu server Docker. Jalankan laptop-agent di Windows, lalu masukkan URL WebSocket dan VNC Token di sini.",
+                    )
+                    PusatTextField(
+                        value = remoteUrlDraft,
+                        onValueChange = { remoteUrlDraft = it; remoteError = null },
+                        label = "URL WebSocket Laptop",
+                        placeholder = "wss://laptop-kamu.tailnet.ts.net:8790/vnc",
+                        keyboardType = KeyboardType.Uri,
+                    )
+                    PusatTextField(
+                        value = remoteTokenDraft,
+                        onValueChange = { remoteTokenDraft = it; remoteError = null },
+                        label = "VNC Token",
+                        placeholder = if (hasSavedRemoteToken) "tersimpan — isi untuk mengganti" else "Token dari .env laptop-agent",
+                        secret = true,
+                    )
+                    remoteError?.let { Text(it, color = PusatColors.statusAlert, style = MaterialTheme.typography.bodySmall) }
+                    PrimaryButton(
+                        text = "Buka Remote Desktop",
+                        onClick = {
+                            scope.launch {
+                                val cleanUrl = remoteUrlDraft.trim()
+                                if (!cleanUrl.startsWith("wss://") && !cleanUrl.startsWith("ws://")) {
+                                    remoteError = "URL harus diawali wss:// atau ws://"
+                                    return@launch
+                                }
+                                val tokenToUse = remoteTokenDraft.trim().ifBlank {
+                                    app.container.secrets.getRemoteToken().orEmpty()
+                                }
+                                if (tokenToUse.isBlank()) {
+                                    remoteError = "VNC Token belum diisi"
+                                    return@launch
+                                }
+                                app.container.settings.setRemoteLaptopUrl(cleanUrl)
+                                if (remoteTokenDraft.isNotBlank()) {
+                                    app.container.secrets.putRemoteToken(tokenToUse)
+                                    hasSavedRemoteToken = true
+                                    remoteTokenDraft = ""
+                                }
+                                val host = runCatching { Uri.parse(cleanUrl).host }.getOrNull()?.ifBlank { null } ?: "Laptop"
+                                LaptopRemoteService.start(context, cleanUrl, tokenToUse, host)
+                                context.startActivity(
+                                    Intent(context, MainActivity::class.java).apply {
+                                        action = LaptopRemoteService.ACTION_OPEN_REMOTE
+                                        addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                    },
+                                )
+                            }
+                        },
+                    )
+                    SecondaryButton(
+                        text = "Panduan Setup Remote Desktop",
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://dwikiiqbal.github.io/teras/#remote-desktop")),
+                                )
+                            }
+                        },
+                    )
+                }
             }
         }
         item {
@@ -412,8 +581,14 @@ fun SettingsScreen(vm: SettingsViewModel, onOpenServer: () -> Unit = {}) {
         item {
             PusatCard {
                 CardTitle("Antrian kirim")
-                BodyText(if (ui.pending == 0) "Semua notifikasi sudah terkirim" else "${ui.pending} notifikasi menunggu dikirim")
-                if (ui.pending > 0 && ui.connection !is Connection.Ok) BodyText(OFFLINE_LABEL)
+                BodyText(
+                    when {
+                        ui.standaloneMode && ui.pending == 0 -> "Mode Lokal aktif — semua data tersimpan langsung di HP"
+                        ui.pending == 0 -> "Semua notifikasi sudah terkirim"
+                        else -> "${ui.pending} notifikasi menunggu diproses"
+                    },
+                )
+                if (!ui.standaloneMode && ui.pending > 0 && ui.connection !is Connection.Ok) BodyText(OFFLINE_LABEL)
             }
         }
         item {

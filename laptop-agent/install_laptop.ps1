@@ -28,7 +28,8 @@ Restart-Service -Name "tvnserver" -ErrorAction SilentlyContinue
 
 Write-Host "=== 3. Create Python venv & install aiohttp ==="
 $py = (Get-Command py -ErrorAction SilentlyContinue).Source
-if (-not $py) { $py = "C:\Users\dwiki\AppData\Local\Python\pythoncore-3.13-64\python.exe" }
+if (-not $py) { $py = (Get-Command python -ErrorAction SilentlyContinue).Source }
+if (-not $py) { throw "Python 3.11+ not found in PATH. Install Python first." }
 if (-not (Test-Path "$AgentDir\.venv")) { & $py -m venv "$AgentDir\.venv" }
 & "$AgentDir\.venv\Scripts\pip.exe" install -q aiohttp
 

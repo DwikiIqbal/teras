@@ -59,12 +59,12 @@ class RingkasanViewModelTest {
 
     @Test
     fun greetingByHour() {
-        assertEquals("Selamat pagi, Dwiki", greetingFor(4))
-        assertEquals("Selamat pagi, Dwiki", greetingFor(10))
-        assertEquals("Selamat siang, Dwiki", greetingFor(13))
-        assertEquals("Selamat sore, Dwiki", greetingFor(15))
-        assertEquals("Selamat malam, Dwiki", greetingFor(18))
-        assertEquals("Selamat malam, Dwiki", greetingFor(3))
+        assertEquals("Selamat pagi", greetingFor(4))
+        assertEquals("Selamat pagi", greetingFor(10))
+        assertEquals("Selamat siang", greetingFor(13))
+        assertEquals("Selamat sore", greetingFor(15))
+        assertEquals("Selamat malam", greetingFor(18))
+        assertEquals("Selamat malam", greetingFor(3))
         assertEquals("Selamat pagi, Budi", greetingFor(8, "Budi"))
         assertEquals("Selamat malam", greetingFor(22, "   "))
     }
@@ -90,7 +90,7 @@ class RingkasanViewModelTest {
         val ui = withTimeout(5_000) { vm.ui.first { !it.summary.loading } }
         assertEquals(1_850_000L, ui.summary.data!!.spent)
         assertEquals(true, ui.offline)
-        assertEquals("Selamat siang, Dwiki".substringAfter(","), ui.greeting.substringAfter(","))
+        assertEquals("Selamat pagi", ui.greeting)
     }
 
     @Test

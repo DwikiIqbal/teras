@@ -67,7 +67,7 @@ data class RingkasanUi(
 }
 
 /** 04–10 pagi, 11–14 siang, 15–17 sore, otherwise malam. */
-fun greetingFor(hour: Int, name: String = "Dwiki"): String {
+fun greetingFor(hour: Int, name: String = ""): String {
     val base = when (hour) {
         in 4..10 -> "Selamat pagi"
         in 11..14 -> "Selamat siang"

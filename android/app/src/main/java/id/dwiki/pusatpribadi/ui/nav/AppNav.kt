@@ -242,7 +242,15 @@ fun AppNav(
     val layoutDuitRaw by (settings?.layout("duit") ?: flowOf(null)).collectAsStateWithLifecycle(null)
     val layoutRingkasanRaw by (settings?.layout("ringkasan") ?: flowOf(null)).collectAsStateWithLifecycle(null)
     val navConfigRaw by (settings?.navConfigJson ?: flowOf(null)).collectAsStateWithLifecycle(null)
-    val displayName by (settings?.displayName ?: flowOf("Dwiki")).collectAsStateWithLifecycle("Dwiki")
+    val displayName by (settings?.displayName ?: flowOf("")).collectAsStateWithLifecycle("")
+    val standaloneMode by (settings?.standaloneMode ?: flowOf(false)).collectAsStateWithLifecycle(false)
+    var hasGeminiKey by remember { mutableStateOf(false) }
+    var geminiKeyTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(standaloneMode, geminiKeyTick, route) {
+        if (standaloneMode && app != null) {
+            hasGeminiKey = !app.container.secrets.getGeminiKey().isNullOrBlank()
+        }
+    }
     val duitLayout = remember(layoutDuitRaw) { visibleIds(parseLayout(layoutDuitRaw, Sections.DUIT.map { it.first })) }
     val ringkasanLayout = remember(layoutRingkasanRaw) {
         val defaultRingkasan = Sections.RINGKASAN.map { it.first }
@@ -637,6 +645,21 @@ fun AppNav(
                                             { nav.navigate(SETTINGS_ROUTE) { launchSingleTop = true } }
                                         } else {
                                             null
+                                        },
+                                        isStandalone = standaloneMode,
+                                        hasGeminiKey = hasGeminiKey,
+                                        onSaveGeminiKey = app?.let { a ->
+                                            { key: String ->
+                                                scope.launch {
+                                                    val clean = key.trim()
+                                                    if (clean.length >= 16) {
+                                                        a.container.secrets.putGeminiKey(clean)
+                                                        hasGeminiKey = true
+                                                        geminiKeyTick++
+                                                        agentVm.refreshAll()
+                                                    }
+                                                }
+                                            }
                                         },
                                     )
                                 } else {

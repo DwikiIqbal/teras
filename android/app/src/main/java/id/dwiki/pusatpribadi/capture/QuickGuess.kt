@@ -17,7 +17,6 @@ object QuickGuess {
     private val IN_WORDS = Regex("""masuk|diterima|menerima|\bterima\b|kredit""", RegexOption.IGNORE_CASE)
     private val OUT_WORDS = Regex(
         """dikirim|transfer\s+ke|pembayaran|membayar|\bbayar\b|keluar|debit|dibayar|top\s*up""", RegexOption.IGNORE_CASE)
-    private val OWNER = Regex("""dwiki\s+iqbal""", RegexOption.IGNORE_CASE)
     private val OWN_WALLETS = listOf(
         Regex("""\bjago\b""", RegexOption.IGNORE_CASE) to "Jago",
         Regex("""\bbri\b|brimo""", RegexOption.IGNORE_CASE) to "BRImo",
@@ -32,7 +31,7 @@ object QuickGuess {
         "com.gojek.app" to "GoPay", "com.dev.jakone.mbanking" to "JakOne", "com.telkom.mwallet" to "LinkAja",
     )
 
-    fun guess(pkg: String, title: String, text: String, bigText: String?): Guess? {
+    fun guess(pkg: String, title: String, text: String, bigText: String?, ownerName: String? = null): Guess? {
         if (!AllowedApps.isAllowed(pkg) || AllowedApps.isInvestment(pkg)) return null
         val body = bigText?.takeIf { it.isNotBlank() } ?: text
         val full = "$title $body"
@@ -44,14 +43,16 @@ object QuickGuess {
         val self = WALLET_BY_PACKAGE[pkg]
         val otherOwn = OWN_WALLETS.firstOrNull { (rx, name) -> name != self && rx.containsMatchIn(body) }?.second
         val target = if (isOut) otherOwn else null
+        val ownerMatch = ownerName?.trim()?.takeIf { it.length >= 3 }
+            ?.let { Regex(Regex.escape(it), RegexOption.IGNORE_CASE).containsMatchIn(body) } ?: false
         // Money in that names the owner or another own wallet is the receiving side of a move: target = this wallet.
         val source = Regex("""\bdari\b(.*)""", RegexOption.IGNORE_CASE).find(body)?.groupValues?.get(1).orEmpty()
         val fromOwn = OWN_WALLETS.any { (rx, name) -> name != self && rx.containsMatchIn(source) }
-        if (isIn && !isOut && self != null && (OWNER.containsMatchIn(body) || fromOwn)) {
+        if (isIn && !isOut && self != null && (ownerMatch || fromOwn)) {
             return Guess(amount, GuessKind.TRANSFER, self, body.take(40))
         }
         val kind = when {
-            target != null && (OWNER.containsMatchIn(body) || Regex("top\\s*up", RegexOption.IGNORE_CASE).containsMatchIn(full)) ->
+            target != null && (ownerMatch || Regex("top\\s*up", RegexOption.IGNORE_CASE).containsMatchIn(full)) ->
                 GuessKind.TRANSFER
             isOut -> GuessKind.SPENDING
             else -> GuessKind.INCOME
