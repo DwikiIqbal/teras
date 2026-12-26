@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Teras Remote Laptop</title>
+  <style>
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #100E0D;
+      touch-action: none;
+    }
+    #viewport {
+      width: 100%; height: 100%;
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #stage {
+      width: 100%; height: 100%;
+      transform-origin: center center;
+      position: relative;
+    }
+    #screen {
+      width: 100%; height: 100%;
+    }
+    #vcursor {
+      position: fixed;
+      width: 18px; height: 18px;
+      pointer-events: none;
+      z-index: 50;
+      display: none;
+      transform: translate(-2px, -2px);
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9));
+    }
+    .ripple {
+      position: fixed;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid #E8743B;
+      transform: translate(-50%, -50%) scale(0.3);
+      pointer-events: none;
+      z-index: 49;
+      animation: rpl 0.34s ease-out forwards;
+    }
+    @keyframes rpl {
+      to { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <div id="screen"></div>
+    </div>
+  </div>
+  <svg id="vcursor" viewBox="0 0 24 24">
+    <path d="M4 2 L4 19 L9 14 L13 22 L16 20.5 L12 13 L19 13 Z" fill="#FFFFFF" stroke="#141210" stroke-width="2"/>
+  </svg>
+  <script type="module">
+    import RFB from './core/rfb.js';
+
+    const stage = document.getElementById('stage');
+    const screenEl = document.getElementById('screen');
+    const vcursor = document.getElementById('vcursor');
+
+    let rfb = null;
+    let vx = 0, vy = 0, hasCursor = false;
+    let heldMask = 0;
+    let directTouch = false;
+    let viewOnly = false;
+    let zoom = 1.0, panX = 0, panY = 0;
+
+    function notify(state, detail) {
+      if (window.TerasRemote && window.TerasRemote.onState) {
+        window.TerasRemote.onState(state, detail || '');
+      }
+    }
+
+    function followCursor() {
+      if (zoom <= 1.01 || !hasCursor) return;
+      const vw = window.innerWidth || 1;
+      const vh = window.innerHeight || 1;
+      const { w, h } = fbSize();
+      const nx = vx / w;
+      const ny = vy / h;
+      panX = -(nx - 0.5) * vw * zoom;
+      panY = -(ny - 0.5) * vh * zoom;
+    }
+
+    function applyTransform() {
+      if (zoom <= 1.01) {
+        zoom = 1.0;
+        panX = 0;
+        panY = 0;
+      } else {
+        const vw = window.innerWidth || 1;
+        const vh = window.innerHeight || 1;
+        const maxX = ((zoom - 1) * vw) / 2;
+        const maxY = ((zoom - 1) * vh) / 2;
+        panX = Math.max(-maxX, Math.min(maxX, panX));
+        panY = Math.max(-maxY, Math.min(maxY, panY));
+      }
+      stage.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      updateCursorOverlay();
+    }
+
+    function fbSize() {
+      const w = (rfb && rfb._fbWidth) || 1920;
+      const h = (rfb && rfb._fbHeight) || 1080;
+      return { w, h };
+    }
+
+    function ensureCursorInit() {
+      if (!hasCursor) {
+        const { w, h } = fbSize();
+        vx = Math.round(w / 2);
+        vy = Math.round(h / 2);
+        hasCursor = true;
+      }
+    }
+
+    function updateCursorOverlay() {
+      const canvas = rfb && rfb._canvas;
+      if (!canvas || !hasCursor) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const { w, h } = fbSize();
+      const sx = rect.left + (vx / w) * rect.width;
+      const sy = rect.top + (vy / h) * rect.height;
+      vcursor.style.display = 'block';
+      vcursor.style.left = sx + 'px';
+      vcursor.style.top = sy + 'px';
+    }
+
+    function spawnRipple(color) {
+      const canvas = rfb && rfb._canvas;
+      if (!canvas || !hasCursor) return;
+      const rect = canvas.getBoundingClientRect();
+      const { w, h } = fbSize();
+      const el = document.createElement('div');
+      el.className = 'ripple';
+      el.style.borderColor = color;
+      el.style.left = (rect.left + (vx / w) * rect.width) + 'px';
+      el.style.top = (rect.top + (vy / h) * rect.height) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 360);
+    }
+
+    function sendPointer(mask) {
+      if (!rfb || rfb._rfbConnectionState !== 'connected' || viewOnly) return;
+      ensureCursorInit();
+      const { w, h } = fbSize();
+      const ix = Math.max(0, Math.min(w - 1, Math.round(vx)));
+      const iy = Math.max(0, Math.min(h - 1, Math.round(vy)));
+      RFB.messages.pointerEvent(rfb._sock, ix, iy, mask);
+      updateCursorOverlay();
+    }
+
+    // Pinch-zoom & pan on the viewport when directTouch is OFF (or 2-finger pinch anytime)
+    let pinchDist = 0, pinchStartZoom = 1.0;
+    let panLastX = 0, panLastY = 0, panning = false;
+    const viewport = document.getElementById('viewport');
+
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        panning = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchDist = Math.hypot(dx, dy) || 1;
+        pinchStartZoom = zoom;
+        e.preventDefault();
+      } else if (e.touches.length === 1 && !directTouch) {
+        panning = zoom > 1.01;
+        panLastX = e.touches[0].clientX;
+        panLastY = e.touches[0].clientY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    viewport.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        zoom = Math.max(1.0, Math.min(3.5, pinchStartZoom * (dist / pinchDist)));
+        followCursor();
+        applyTransform();
+        if (window.TerasRemote && window.TerasRemote.onZoom) {
+          window.TerasRemote.onZoom(zoom);
+        }
+        e.preventDefault();
+      } else if (e.touches.length === 1 && panning && !directTouch) {
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        panX += x - panLastX;
+        panY += y - panLastY;
+        panLastX = x;
+        panLastY = y;
+        applyTransform();
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    viewport.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) pinchDist = 0;
+      if (e.touches.length === 0) panning = false;
+    });
+
+    window.addEventListener('resize', () => {
+      applyTransform();
+      setTimeout(updateCursorOverlay, 60);
+    });
+
+    window.terasConnect = function(wsUrl) {
+      if (rfb) {
+        try { rfb.disconnect(); } catch (_) {}
+        rfb = null;
+      }
+      hasCursor = false;
+      heldMask = 0;
+      notify('connecting', '');
+      try {
+        rfb = new RFB(screenEl, wsUrl);
+        rfb.scaleViewport = true;
+        rfb.resizeSession = false;
+        rfb.showDotCursor = false;
+        rfb.viewOnly = viewOnly;
+        rfb.qualityLevel = 6;
+        rfb.compressionLevel = 2;
+        screenEl.style.pointerEvents = directTouch ? 'auto' : 'none';
+        rfb.addEventListener('connect', () => {
+          ensureCursorInit();
+          setTimeout(updateCursorOverlay, 120);
+          notify('connected', '');
+        });
+        rfb.addEventListener('disconnect', (e) => {
+          vcursor.style.display = 'none';
+          notify('disconnected', e.detail && e.detail.clean ? 'closed' : 'lost');
+        });
+        rfb.addEventListener('credentialsrequired', () => notify('error', 'VNC credentials required'));
+      } catch (err) {
+        notify('error', String(err));
+      }
+    };
+
+    window.terasDisconnect = function() {
+      heldMask = 0;
+      if (rfb) {
+        try { rfb.disconnect(); } catch (_) {}
+        rfb = null;
+      }
+      vcursor.style.display = 'none';
+      notify('disconnected', 'user');
+    };
+
+    window.terasMoveCursor = function(dx, dy) {
+      if (!rfb || rfb._rfbConnectionState !== 'connected' || viewOnly) return;
+      ensureCursorInit();
+      const { w, h } = fbSize();
+      // Slightly finer movement when zoomed in so targeting small UI feels precise
+      const scaleDiv = zoom > 1.01 ? Math.sqrt(zoom) : 1.0;
+      vx = Math.max(0, Math.min(w - 1, vx + dx / scaleDiv));
+      vy = Math.max(0, Math.min(h - 1, vy + dy / scaleDiv));
+      if (zoom > 1.01) {
+        followCursor();
+        applyTransform();
+      }
+      sendPointer(heldMask);
+    };
+
+    window.terasClick = function(button) {
+      if (!rfb || rfb._rfbConnectionState !== 'connected' || viewOnly) return;
+      const mask = button === 'right' ? 4 : (button === 'middle' ? 2 : 1);
+      sendPointer(mask);
+      setTimeout(() => sendPointer(heldMask), 35);
+      spawnRipple(button === 'right' ? '#6FA37E' : '#E8743B');
+    };
+
+    window.terasSetLeftHold = function(down) {
+      if (!rfb || rfb._rfbConnectionState !== 'connected' || viewOnly) return;
+      heldMask = down ? 1 : 0;
+      sendPointer(heldMask);
+    };
+
+    window.terasScroll = function(steps) {
+      if (!rfb || rfb._rfbConnectionState !== 'connected' || viewOnly) return;
+      const mask = steps > 0 ? 16 : 8; // 16 = wheel down, 8 = wheel up
+      const count = Math.min(6, Math.max(1, Math.abs(Math.round(steps))));
+      for (let i = 0; i < count; i++) {
+        sendPointer(heldMask | mask);
+        sendPointer(heldMask);
+      }
+    };
+
+    window.terasSetDirectTouch = function(enabled) {
+      directTouch = !!enabled;
+      screenEl.style.pointerEvents = directTouch ? 'auto' : 'none';
+      if (rfb) rfb.showDotCursor = directTouch;
+    };
+
+    window.terasSetZoom = function(nextZoom) {
+      zoom = Math.max(1.0, Math.min(3.5, Number(nextZoom) || 1.0));
+      ensureCursorInit();
+      followCursor();
+      applyTransform();
+    };
+
+    window.terasSetQuality = function(quality, compression) {
+      if (!rfb) return;
+      rfb.qualityLevel = Math.max(0, Math.min(9, quality | 0));
+      rfb.compressionLevel = Math.max(0, Math.min(9, compression | 0));
+    };
+
+    window.terasSetViewOnly = function(enabled) {
+      viewOnly = !!enabled;
+      if (rfb) rfb.viewOnly = viewOnly;
+      if (viewOnly) heldMask = 0;
+    };
+
+    window.terasSetScale = function(fit) {
+      if (rfb) rfb.scaleViewport = !!fit;
+    };
+
+    window.terasSendKey = function(keysym, code) {
+      if (!rfb || viewOnly) return;
+      rfb.sendKey(keysym, code || null);
+    };
+
+    window.terasSendKeyCombo = function(keysym, code, ctrl, alt, shift, meta) {
+      if (!rfb || viewOnly) return;
+      if (ctrl) rfb.sendKey(0xFFE3, 'ControlLeft', true);
+      if (alt) rfb.sendKey(0xFFE9, 'AltLeft', true);
+      if (shift) rfb.sendKey(0xFFE1, 'ShiftLeft', true);
+      if (meta) rfb.sendKey(0xFFEB, 'MetaLeft', true);
+      rfb.sendKey(keysym, code || null, true);
+      rfb.sendKey(keysym, code || null, false);
+      if (meta) rfb.sendKey(0xFFEB, 'MetaLeft', false);
+      if (shift) rfb.sendKey(0xFFE1, 'ShiftLeft', false);
+      if (alt) rfb.sendKey(0xFFE9, 'AltLeft', false);
+      if (ctrl) rfb.sendKey(0xFFE3, 'ControlLeft', false);
+    };
+
+    window.terasSendCtrlAltDel = function() {
+      if (rfb && !viewOnly) rfb.sendCtrlAltDel();
+    };
+
+    window.terasTypeText = function(text) {
+      if (!rfb || viewOnly || !text) return;
+      for (const ch of text) {
+        const cp = ch.codePointAt(0);
+        if (ch === '\n' || ch === '\r') {
+          rfb.sendKey(0xFF0D, 'Enter');
+        } else if (ch === '\t') {
+          rfb.sendKey(0xFF09, 'Tab');
+        } else if (cp >= 0x20 && cp <= 0x7E) {
+          rfb.sendKey(cp, null);
+        } else if (cp > 0x7E) {
+          rfb.sendKey(0x01000000 | cp, null);
+        }
+      }
+    };
+
+    window.terasCaptureScreenshot = function() {
+      try {
+        const canvas = rfb && rfb._canvas;
+        if (!canvas) {
+          window.TerasRemote && window.TerasRemote.onScreenshot('');
+          return;
+        }
+        const dataUrl = canvas.toDataURL('image/png');
+        const idx = dataUrl.indexOf(',');
+        const b64 = idx >= 0 ? dataUrl.slice(idx + 1) : '';
+        window.TerasRemote && window.TerasRemote.onScreenshot(b64);
+      } catch (_) {
+        window.TerasRemote && window.TerasRemote.onScreenshot('');
+      }
+    };
+
+    window.terasFocus = function() {
+      if (rfb) rfb.focus();
+    };
+
+    if (window.__terasPendingWsUrl) {
+      const target = window.__terasPendingWsUrl;
+      window.__terasPendingWsUrl = null;
+      window.terasConnect(target);
+    }
+  </script>
+</body>
+</html>

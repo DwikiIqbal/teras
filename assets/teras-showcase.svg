@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540" fill="none">
+  <rect width="1280" height="540" rx="24" fill="#161311"/>
+  <rect x="1" y="1" width="1278" height="538" rx="23" stroke="#2F2823" stroke-width="2"/>
+
+  <!-- Phone 1: Ringkasan (Light · Krem Elegan) -->
+  <g transform="translate(46, 36)">
+    <rect width="272" height="468" rx="34" fill="#F5EFE6" stroke="#3D342E" stroke-width="3"/>
+    <rect x="96" y="12" width="80" height="6" rx="3" fill="#D8C7B3"/>
+    <text x="22" y="50" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#2A2522">Selamat pagi</text>
+    <text x="22" y="66" font-family="system-ui, sans-serif" font-size="10.5" fill="#6E645B">Sabtu, 26 Desember</text>
+    <rect x="186" y="34" width="66" height="24" rx="12" fill="#FBE5D5" stroke="#F4B68C"/>
+    <text x="219" y="50" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#A6461A">Briefing</text>
+    <!-- Hero arc card -->
+    <rect x="18" y="82" width="236" height="140" rx="22" fill="#2E2925"/>
+    <text x="34" y="104" font-family="system-ui, sans-serif" font-size="10.5" fill="#BBAEA1">Pengeluaran bulan ini</text>
+    <path d="M 68 182 A 68 68 0 0 1 168 122" stroke="#E8743B" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M 176 127 A 68 68 0 0 1 204 182" stroke="#F4B68C" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <text x="136" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#FFF8F0">Rp1.840.000</text>
+    <text x="136" y="194" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#BBAEA1">Minggu ini Rp310rb · 61%</text>
+    <!-- Akses Cepat bento -->
+    <rect x="18" y="234" width="113" height="72" rx="18" fill="#E8743B"/>
+    <text x="30" y="258" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#FFF8F0">Scan PDF</text>
+    <text x="30" y="274" font-family="system-ui, sans-serif" font-size="10" fill="#FFE6D8">Arsip cepat</text>
+    <rect x="141" y="234" width="113" height="72" rx="18" fill="#FFFFFF" stroke="#E8DFD2"/>
+    <text x="153" y="258" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#2A2522">Catatan</text>
+    <text x="153" y="274" font-family="system-ui, sans-serif" font-size="10" fill="#6E645B">Teks &amp; daftar</text>
+    <!-- Transaction list -->
+    <rect x="18" y="318" width="236" height="96" rx="20" fill="#FFFFFF" stroke="#E8DFD2"/>
+    <circle cx="42" cy="348" r="14" fill="#FBE5D5"/>
+    <text x="64" y="346" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#2A2522">Kopi Susu</text>
+    <text x="64" y="360" font-family="system-ui, sans-serif" font-size="9.5" fill="#6E645B">Makan · QRIS</text>
+    <text x="240" y="352" text-anchor="end" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#2A2522">-Rp22.000</text>
+    <circle cx="42" cy="390" r="14" fill="#E3EDE3"/>
+    <text x="64" y="388" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#2A2522">Honor Aslab</text>
+    <text x="64" y="402" font-family="system-ui, sans-serif" font-size="9.5" fill="#6E645B">Pemasukan · Bank</text>
+    <text x="240" y="394" text-anchor="end" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#557F61">+Rp750.000</text>
+    <text x="136" y="448" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#6E645B">1 · Ringkasan (Siluet Studio)</text>
+  </g>
+
+  <!-- Phone 2: 2D Color Box (Dark · Graphite Mint) -->
+  <g transform="translate(351, 36)">
+    <defs>
+      <linearGradient id="svH" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="100%" stop-color="#34D1AC"/>
+      </linearGradient>
+      <linearGradient id="svV" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="1"/>
+      </linearGradient>
+      <linearGradient id="hueGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#FF0000"/>
+        <stop offset="20%" stop-color="#FFFF00"/>
+        <stop offset="40%" stop-color="#00FF00"/>
+        <stop offset="60%" stop-color="#00FFFF"/>
+        <stop offset="80%" stop-color="#0000FF"/>
+        <stop offset="100%" stop-color="#FF00FF"/>
+      </linearGradient>
+    </defs>
+    <rect width="272" height="468" rx="34" fill="#111414" stroke="#2B3534" stroke-width="3"/>
+    <rect x="96" y="12" width="80" height="6" rx="3" fill="#384A45"/>
+    <text x="22" y="50" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#ECF4F2">Color Box 2D</text>
+    <text x="22" y="66" font-family="system-ui, sans-serif" font-size="10.5" fill="#9BB0AA">13 Dual-Mode + Custom HSV</text>
+    <!-- SV Box -->
+    <rect x="20" y="82" width="232" height="122" rx="16" fill="url(#svH)"/>
+    <rect x="20" y="82" width="232" height="122" rx="16" fill="url(#svV)"/>
+    <circle cx="192" cy="112" r="9" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+    <!-- Hue strip -->
+    <rect x="20" y="218" width="232" height="10" rx="5" fill="url(#hueGrad)"/>
+    <circle cx="144" cy="223" r="8" fill="#34D1AC" stroke="#FFFFFF" stroke-width="2"/>
+    <!-- Swatches -->
+    <g transform="translate(24, 246)">
+      <circle cx="12" cy="12" r="11" fill="#E8743B"/>
+      <circle cx="44" cy="12" r="11" fill="#3E7C59"/>
+      <circle cx="76" cy="12" r="11" fill="#34D1AC" stroke="#FFFFFF" stroke-width="2"/>
+      <circle cx="108" cy="12" r="11" fill="#3B67B0"/>
+      <circle cx="140" cy="12" r="11" fill="#4F5BD5"/>
+      <circle cx="172" cy="12" r="11" fill="#9E4A6B"/>
+      <circle cx="204" cy="12" r="11" fill="#C9384B"/>
+    </g>
+    <!-- Hex + WCAG pill -->
+    <rect x="20" y="286" width="130" height="32" rx="10" fill="#1A1F1F" stroke="#2B3534"/>
+    <text x="34" y="307" font-family="monospace" font-size="12.5" font-weight="700" fill="#ECF4F2">#34D1AC</text>
+    <rect x="160" y="286" width="92" height="32" rx="16" fill="#143830"/>
+    <text x="206" y="306" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#6BE3C5">AAA 9.4:1</text>
+    <!-- Live preview card -->
+    <rect x="20" y="332" width="232" height="82" rx="18" fill="#1A1F1F" stroke="#2B3534"/>
+    <text x="34" y="356" font-family="system-ui, sans-serif" font-size="11" fill="#9BB0AA">Pratinjau langsung</text>
+    <text x="34" y="378" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ECF4F2">Graphite Mint · Dark</text>
+    <rect x="34" y="388" width="70" height="16" rx="8" fill="#34D1AC"/>
+    <text x="136" y="448" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#9BB0AA">2 · Theme Engine &amp; Color Box</text>
+  </g>
+
+  <!-- Phone 3: Contextual Agent (Dark · Warm Charcoal) -->
+  <g transform="translate(656, 36)">
+    <rect width="272" height="468" rx="34" fill="#171412" stroke="#38312C" stroke-width="3"/>
+    <rect x="96" y="12" width="80" height="6" rx="3" fill="#463E38"/>
+    <text x="22" y="50" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#F5EFE6">Contextual Agent</text>
+    <text x="22" y="66" font-family="system-ui, sans-serif" font-size="10.5" fill="#B0A498">1-Tap from Duit, Tasks &amp; Notes</text>
+    <!-- User bubble -->
+    <rect x="64" y="82" width="188" height="44" rx="16" fill="#302A26"/>
+    <text x="78" y="100" font-family="system-ui, sans-serif" font-size="10.5" fill="#FFF8F0">Analisis pengeluaran bulan ini</text>
+    <text x="78" y="115" font-family="system-ui, sans-serif" font-size="10.5" fill="#FFF8F0">&amp; pos paling boros</text>
+    <!-- Assistant markdown + code -->
+    <rect x="20" y="138" width="232" height="148" rx="18" fill="#24201D" stroke="#38312C"/>
+    <text x="34" y="160" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#F5EFE6">Ringkasan Bulan Ini</text>
+    <text x="34" y="178" font-family="system-ui, sans-serif" font-size="10.5" fill="#D8C9BC">• Makan 44% (Rp820rb)</text>
+    <text x="34" y="194" font-family="system-ui, sans-serif" font-size="10.5" fill="#D8C9BC">• Transport 22% (Rp410rb)</text>
+    <rect x="32" y="206" width="208" height="66" rx="10" fill="#171412" stroke="#38312C"/>
+    <text x="42" y="222" font-family="monospace" font-size="9.5" fill="#F4B68C">summary.json          Salin</text>
+    <text x="42" y="240" font-family="monospace" font-size="9.5" fill="#FFF8F0">{"budget_pct": 61.3,</text>
+    <text x="42" y="255" font-family="monospace" font-size="9.5" fill="#6FA37E"> "status": "on_track"}</text>
+    <!-- Approval shield card -->
+    <rect x="20" y="298" width="232" height="114" rx="20" fill="#302A26" stroke="#EE7F47" stroke-width="1.5"/>
+    <text x="34" y="320" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#F4B68C">Butuh Izin · WRITE</text>
+    <text x="34" y="338" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#FFF8F0">edit_file · /workspace</text>
+    <text x="34" y="355" font-family="monospace" font-size="9.5" fill="#BFB3A7">Update weekly_plan.md</text>
+    <rect x="34" y="370" width="96" height="28" rx="14" fill="#EE7F47"/>
+    <text x="82" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#171412">Allow Once</text>
+    <rect x="140" y="370" width="96" height="28" rx="14" fill="#24201D" stroke="#6E645B"/>
+    <text x="188" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#E8654C">Reject</text>
+    <text x="136" y="448" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#B0A498">3 · Agent + Risk-Gated Approval</text>
+  </g>
+
+  <!-- Phone 4: Keep-style Full-Screen Notes -->
+  <g transform="translate(961, 36)">
+    <rect width="272" height="468" rx="34" fill="#FCF4D4" stroke="#3D342E" stroke-width="3"/>
+    <rect x="96" y="12" width="80" height="6" rx="3" fill="#D5C89B"/>
+    <text x="22" y="48" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#2A2522">←</text>
+    <text x="248" y="48" text-anchor="end" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#A6461A">Simpan</text>
+    <text x="24" y="88" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#2A2522">Rencana Rilis v1.0</text>
+    <!-- Checklist items -->
+    <g transform="translate(24, 110)" font-family="system-ui, sans-serif" font-size="12.5">
+      <rect x="0" y="0" width="16" height="16" rx="4" fill="#E8743B"/>
+      <text x="26" y="13" fill="#6E645B" text-decoration="line-through">Audit secrets &amp; sanitize</text>
+
+      <rect x="0" y="32" width="16" height="16" rx="4" fill="#E8743B"/>
+      <text x="26" y="45" fill="#6E645B" text-decoration="line-through">449 Android unit tests</text>
+
+      <rect x="0" y="64" width="16" height="16" rx="4" stroke="#6E645B" stroke-width="1.5" fill="none"/>
+      <text x="26" y="77" fill="#2A2522">Publish GitHub Release</text>
+
+      <rect x="0" y="96" width="16" height="16" rx="4" stroke="#6E645B" stroke-width="1.5" fill="none"/>
+      <text x="26" y="109" fill="#2A2522">Share demo on LinkedIn</text>
+
+      <text x="4" y="142" fill="#6E645B">+ Item daftar</text>
+    </g>
+    <!-- Label pills -->
+    <rect x="24" y="282" width="84" height="24" rx="10" fill="#EFE4B8"/>
+    <text x="66" y="298" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#2A2522">open-source</text>
+    <rect x="116" y="282" width="60" height="24" rx="10" fill="#EFE4B8"/>
+    <text x="146" y="298" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#2A2522">teras</text>
+    <!-- Agent quick strip -->
+    <rect x="18" y="334" width="236" height="44" rx="14" fill="#FBE5D5" stroke="#F4B68C"/>
+    <text x="32" y="352" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#A6461A">Olah catatan di Agent</text>
+    <text x="32" y="368" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#A6461A">Ringkas  ·  Rapikan  ·  Tugas</text>
+    <!-- Bottom bar -->
+    <line x1="12" y1="392" x2="260" y2="392" stroke="#E0D3A6"/>
+    <text x="26" y="414" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#2A2522">☑   🎨   🏷   ✦</text>
+    <text x="246" y="414" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" fill="#6E645B">Daftar centang</text>
+    <text x="136" y="448" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#6E645B">4 · Keep-Style Notes + Agent</text>
+  </g>
+</svg>

@@ -1,0 +1,103 @@
+name: pusat-pribadi
+
+networks:
+  default: {}
+  hermes_net:
+    internal: true
+  agent_net: {}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pp
+      POSTGRES_DB: pp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./data/pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pp"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: .
+    env_file: .env
+    command: sh -c "alembic upgrade head && uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8787"
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - ./data/scans:/data/scans
+      - ./backups:/backups:ro
+      - ./workspace:/workspace:ro
+      - ./run:/run/agent  # host agent socket (Server page); the agent itself checks a token
+    networks:
+      - default
+      - hermes_net
+      - agent_net
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build: .
+    env_file: .env
+    command: python -m app.cli sync-loop
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backup:
+    image: postgres:16-alpine
+    environment:
+      TZ: Asia/Jakarta
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./backup:/backup:ro
+      - ./backups:/backups
+    entrypoint: ["sh", "/backup/loop.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  agent:
+    build: ./agent
+    networks:
+      - agent_net
+    environment:
+      TZ: Asia/Jakarta
+      AGY_PROTOCOL: ${AGY_PROTOCOL:-acp}
+      TERAS_AGENT_INTERNAL_SECRET: ${PP_AGENT_INTERNAL_SECRET:?set PP_AGENT_INTERNAL_SECRET in .env}
+      TERAS_MCP_URL: http://api:8787/internal/mcp
+      PUSAT_MCP_URL: http://api:8787/mcp
+      PP_HERMES_TOOL_TOKEN: ${PP_HERMES_TOOL_TOKEN:-}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./data/agent-auth:/home/teras-agent/.gemini
+      - ./workspace:/workspace
+    restart: unless-stopped
+
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    command: serve
+    networks:
+      - agent_net
+    environment:
+      TZ: Asia/Jakarta
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+      NTFY_AUTH_FILE: /var/lib/ntfy/user.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+    ports:
+      - "127.0.0.1:8090:80"
+    volumes:
+      - ./data/ntfy:/var/cache/ntfy
+      - ./data/ntfy-auth:/var/lib/ntfy
+    restart: unless-stopped

@@ -1,0 +1,12 @@
+[Unit]
+Description=Teras host agent (stats and safe actions for the Teras Server page)
+
+[Service]
+EnvironmentFile=%h/pusat-pribadi/.agent.env
+# sg: the user manager may predate the owner joining the docker group (no restart of other user services)
+ExecStart=/usr/bin/sg docker -c "exec /usr/bin/python3 -I %h/pusat-pribadi/host_agent/teras_agent.py"
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,14 @@
+model:
+  provider: custom
+  base_url: http://api:8787/v1/llm
+  default: teras   # the api proxy picks daily -> free fallbacks
+  api_key: ${PP_HERMES_TOOL_TOKEN}
+agent:
+  disabled_toolsets: [terminal, file, browser, code_execution, delegation, image_gen, vision, video, video_gen, x_search, stt, web, search, tts, messaging, discord, discord_admin, debugging, computer_use, connections]
+cron:
+  allow_agent_scheduling: true
+mcp_servers:
+  teras:
+    url: http://api:8787/mcp/
+    headers:
+      Authorization: "Bearer ${PP_HERMES_TOOL_TOKEN}"
