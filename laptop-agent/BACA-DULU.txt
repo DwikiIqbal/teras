@@ -1,0 +1,24 @@
+TERAS REMOTE DESKTOP - CARA PASANG CEPAT (WINDOWS)
+===================================================
+
+1. Pasang aplikasi Tailscale (gratis) di Laptop Windows dan HP Android,
+   lalu login menggunakan akun yang sama:
+   https://tailscale.com/download
+
+2. Pastikan semua file dari ZIP ini sudah diekstrak ke satu folder
+   (misalnya: C:\TerasLaptop).
+
+3. Double-click file:
+      SETUP-REMOTE-DESKTOP.bat
+   (Klik "Yes" saat Windows meminta izin Administrator.)
+
+4. Ikuti petunjuk di layar:
+   - Ketik VNC Token bebas (atau tekan ENTER agar dibuat otomatis).
+   - Tunggu proses instalasi selesai (~1 menit).
+   - Di akhir layar akan muncul "URL WebSocket (wss://...)" dan "VNC Token".
+
+5. Buka aplikasi Teras di HP -> Pengaturan -> Remote Desktop Laptop (Langsung)
+   -> masukkan URL WebSocket & VNC Token tersebut -> ketuk "Buka Remote Desktop"!
+
+Panduan lengkap bergambar:
+https://dwikiiqbal.github.io/teras/#remote-desktop

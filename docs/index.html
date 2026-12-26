@@ -412,26 +412,28 @@
 
         <div class="step-card">
           <div class="step-num">2</div>
-          <h3 data-i18n="rd2_t">Jalankan Script Setup di Laptop Windows</h3>
-          <p data-i18n="rd2_p">Clone/unduh folder <code>laptop-agent/</code> dari repo Teras, lalu jalankan PowerShell (Administrator) sekali saja. Script otomatis memasang TightVNC (loopback-only aman) + agen WebSocket <code>teras_laptop_agent.py</code>.</p>
+          <h3 data-i18n="rd2_t">Unduh Paket Laptop Windows (Tanpa Git!)</h3>
+          <p data-i18n="rd2_p">Tidak perlu paham coding atau <code>git clone</code>! Cukup unduh 1 file ZIP siap pakai ini, lalu klik kanan → <strong>Extract All</strong> ke folder mana saja (mis. <code>C:\TerasLaptop</code>).</p>
           <div class="mock-bar">
-            <span>.\install_laptop.ps1 -LaptopSecret "rahasia1" -VncToken "token-vnc-kamu"</span>
+            <span>teras-laptop-agent-v1.1.0.zip</span>
+            <a class="copy-btn" href="https://github.com/DwikiIqbal/teras/releases/download/v1.1.0/teras-laptop-agent-v1.1.0.zip" data-i18n="rd2_btn">Unduh ZIP ↓</a>
           </div>
         </div>
 
         <div class="step-card">
           <div class="step-num">3</div>
-          <h3 data-i18n="rd3_t">Ekspos HTTPS Privat via Tailscale Serve</h3>
-          <p data-i18n="rd3_p">Jalankan 1 perintah ini di PowerShell laptop untuk membuka jalur WebSocket terenkripsi (<code>wss://</code>) khusus di tailnet pribadimu:</p>
+          <h3 data-i18n="rd3_t">Double-Click "SETUP-REMOTE-DESKTOP.bat"</h3>
+          <p data-i18n="rd3_p">Buka folder hasil ekstrak, lalu <strong>double-click <code>SETUP-REMOTE-DESKTOP.bat</code></strong> (klik <em>Yes</em> saat diminta izin Admin). Tekan Enter untuk membuat VNC Token otomatis — installer langsung memasang TightVNC, Python, dan menampilkan alamat <code>wss://...</code> siap salin!</p>
           <div class="mock-bar">
-            <span>tailscale serve --bg --https=8790 http://127.0.0.1:8790</span>
+            <span>SETUP-REMOTE-DESKTOP.bat</span>
+            <span style="font-size:11px;color:var(--ok);">1-Klik Otomatis</span>
           </div>
         </div>
 
         <div class="step-card">
           <div class="step-num">4</div>
-          <h3 data-i18n="rd4_t">Hubungkan dari Aplikasi Teras</h3>
-          <p data-i18n="rd4_p">Di Mode Tanpa Server, buka <strong>Pengaturan → Remote Desktop Laptop (Langsung)</strong>, masukkan URL <code>wss://nama-laptop.tailnet.ts.net:8790/vnc</code> dan <code>VncToken</code> milikmu, lalu ketuk <strong>Buka Remote Desktop</strong>! (Di Mode Server Pribadi, laptop muncul otomatis 1-tap di Ringkasan &amp; Agent.)</p>
+          <h3 data-i18n="rd4_t">Tempel URL &amp; Token di Aplikasi Teras</h3>
+          <p data-i18n="rd4_p">Di HP Android, buka <strong>Teras → Pengaturan → Remote Desktop Laptop (Langsung)</strong>, masukkan <code>URL WebSocket</code> dan <code>VNC Token</code> yang tampil di layar laptop tadi, lalu ketuk <strong>Buka Remote Desktop</strong>! (Di Mode Server Pribadi, laptop muncul otomatis 1-tap di Ringkasan.)</p>
           <div class="mock-bar">
             <span>wss://nama-laptop.tailnet.ts.net:8790/vnc</span>
             <span style="font-size:11px;color:var(--ok);">TLS + Token</span>
@@ -538,12 +540,13 @@
         rd_desc: "Teras includes a built-in <strong>Remote Desktop</strong> viewer with touchpad mode, pinch-to-zoom, full keyboard bar (including <strong>Space</strong>, Ctrl, Alt, Tab, Esc, Arrows), clipboard sync, and file transfer up to 100 MB. Works <strong>directly without a Docker server</strong> or via your Self-Hosted Server!",
         rd1_t: "Install Tailscale on Laptop & Phone",
         rd1_p: "Install free <strong>Tailscale</strong> on your Windows laptop and Android phone, then sign in with the same account for an encrypted private mesh (works from anywhere with no port forwarding).",
-        rd2_t: "Run Setup Script on Windows Laptop",
-        rd2_p: "Download the <code>laptop-agent/</code> folder from the Teras repo and run PowerShell (Administrator) once. It installs loopback-hardened TightVNC + the <code>teras_laptop_agent.py</code> WebSocket relay.",
-        rd3_t: "Expose Private HTTPS via Tailscale Serve",
-        rd3_p: "Run this single command in PowerShell on your laptop to publish an encrypted <code>wss://</code> endpoint strictly inside your own tailnet:",
-        rd4_t: "Connect from the Teras App",
-        rd4_p: "In Standalone Mode, open <strong>Settings → Direct Remote Desktop</strong>, enter <code>wss://your-laptop.your-tailnet.ts.net:8790/vnc</code> and your own <code>VncToken</code>, then tap <strong>Open Remote Desktop</strong>! (In Self-Hosted Server Mode, your laptop appears 1-tap on Home & Agent.)",
+        rd2_t: "Download the Windows Laptop ZIP (No Git Needed!)",
+        rd2_p: "No coding or <code>git clone</code> required! Download this ready-to-run ZIP file, then right-click → <strong>Extract All</strong> into any folder (e.g. <code>C:\\TerasLaptop</code>).",
+        rd2_btn: "Download ZIP ↓",
+        rd3_t: "Double-Click \"SETUP-REMOTE-DESKTOP.bat\"",
+        rd3_p: "Open the extracted folder and <strong>double-click <code>SETUP-REMOTE-DESKTOP.bat</code></strong> (click <em>Yes</em> on the Admin prompt). Press Enter to auto-generate a VNC Token — it installs TightVNC & Python automatically and prints your ready-to-copy <code>wss://...</code> URL!",
+        rd4_t: "Paste URL & Token into the Teras App",
+        rd4_p: "On Android, open <strong>Teras → Settings → Direct Remote Desktop</strong>, enter the <code>WebSocket URL</code> and <code>VNC Token</code> shown on your laptop screen, and tap <strong>Buka Remote Desktop</strong>! (In Self-Hosted Server Mode, your laptop appears 1-tap on Home.)",
         rdfaq1_q: "Is Teras Remote Desktop safe from the public internet?",
         rdfaq1_a: "Yes. TightVNC is locked to <code>127.0.0.1</code> (loopback-only). The WebSocket bridge requires your own secret token (<code>PP_LAPTOP_VNC_TOKEN</code>) and is only reachable inside your private Tailscale network.",
         rdfaq2_q: "Does this APK connect to the developer's server?",

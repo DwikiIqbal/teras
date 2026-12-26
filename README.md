@@ -63,24 +63,14 @@ You can pick either mode on first launch and switch anytime in **Settings (`Peng
 
 ---
 
-## Remote Desktop Setup Guide (Windows Laptop)
+## Remote Desktop Setup Guide (Windows Laptop — Zero Git Needed!)
 
-Teras ships with a full touch-first **Remote Desktop** viewer (gesture touchpad, hold right-click, 2-finger scroll, pinch-to-zoom, sticky `Ctrl`/`Alt`/`Shift`, dedicated **`Space`**, `Esc`, `Tab`, arrow keys, clipboard sync, and 100 MB file transfer). It works **with or without a Docker server**:
+Teras ships with a full touch-first **Remote Desktop** viewer (gesture touchpad, hold right-click, 2-finger scroll, pinch-to-zoom, sticky `Ctrl`/`Alt`/`Shift`, dedicated **`Space`**, `Esc`, `Tab`, arrow keys, clipboard sync, and 100 MB file transfer). It works **with or without a Docker server** — and non-technical users don't need `git clone` or manual commands:
 
 1. **Install [Tailscale](https://tailscale.com/download)** (free) on your Windows laptop and Android phone, logged into the same account.
-2. **Run the one-time setup script** in an elevated PowerShell inside [`laptop-agent/`](laptop-agent/):
-   ```powershell
-   cd laptop-agent
-   .\install_laptop.ps1 -LaptopSecret "choose-a-strong-secret" -VncToken "choose-a-vnc-token"
-   ```
-   This installs TightVNC hardened strictly to `127.0.0.1` (loopback-only, never exposed to Wi-Fi/internet) plus the authenticated WebSocket relay (`teras_laptop_agent.py`).
-3. **Expose private TLS inside your own tailnet:**
-   ```powershell
-   & "C:\Program Files\Tailscale\tailscale.exe" serve --bg --https=8790 http://127.0.0.1:8790
-   ```
-4. **Connect from Teras:**
-   - **No-Server Mode:** go to **Settings → Remote Desktop Laptop (Langsung)**, enter `wss://<your-laptop>.<your-tailnet>.ts.net:8790/vnc` and your `VncToken`, then tap **Buka Remote Desktop**.
-   - **Self-Hosted Server Mode:** your laptop automatically sends heartbeats and appears 1-tap on **Ringkasan** and **Agent**.
+2. **Download the 1-click Windows bundle:** grab [**`teras-laptop-agent-v1.1.0.zip`**](https://github.com/DwikiIqbal/teras/releases/download/v1.1.0/teras-laptop-agent-v1.1.0.zip) from Releases and **Extract All** (e.g. `C:\TerasLaptop`).
+3. **Double-click `SETUP-REMOTE-DESKTOP.bat`** (click *Yes* on the Administrator prompt, press Enter to auto-generate your secret VNC Token). It automatically installs loopback-hardened TightVNC + Python + `teras_laptop_agent.py`, exposes private TLS over Tailscale, and displays your ready-to-copy `wss://...` URL and `VNC Token`.
+4. **Connect from Teras:** open **Settings → Remote Desktop Laptop (Langsung)**, paste the URL & Token, and tap **Buka Remote Desktop**.
 
 Full visual guide: [dwikiiqbal.github.io/teras/#remote-desktop](https://dwikiiqbal.github.io/teras/#remote-desktop).
 
