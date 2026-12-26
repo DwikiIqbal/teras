@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 One-click setup for Teras Windows Laptop Remote Desktop (Tailscale + TightVNC Loopback + teras_laptop_agent).
 Works both interactively (double-click SETUP-REMOTE-DESKTOP.bat) and via CLI parameters.
@@ -85,7 +85,7 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
 Register-ScheduledTask -TaskName "TerasLaptopAgent" -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
 Start-ScheduledTask -TaskName "TerasLaptopAgent"
 
-# Check if Tailscale is already logged in; if yes, auto-expose HTTPS 8790 and print exact WSS URL!
+# Check if Tailscale is already logged in; if yes, expose HTTPS 8790 visibly (so first-time Serve activation URL is shown!)
 $tsExe = "C:\Program Files\Tailscale\tailscale.exe"
 $dnsName = ""
 if (Test-Path $tsExe) {
@@ -93,7 +93,10 @@ if (Test-Path $tsExe) {
         $statusJson = & $tsExe status --json 2>$null | ConvertFrom-Json
         if ($statusJson -and $statusJson.BackendState -eq "Running" -and $statusJson.Self.DNSName) {
             $dnsName = $statusJson.Self.DNSName.TrimEnd('.')
-            & $tsExe serve --bg --https=8790 http://127.0.0.1:8790 2>$null | Out-Null
+            Write-Host ""
+            Write-Host "[6/6] Mengaktifkan jalur HTTPS privat (Tailscale Serve)..." -ForegroundColor Cyan
+            Write-Host "(Jika muncul link https://login.tailscale.com/f/serve?... di bawah, buka di browser lalu klik Enable — script akan lanjut otomatis)" -ForegroundColor Yellow
+            & $tsExe serve --bg --https=8790 http://127.0.0.1:8790
         }
     } catch { }
 }
