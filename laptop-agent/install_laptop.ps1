@@ -66,6 +66,7 @@ New-ItemProperty -Path $tvnReg -Name "AllowLoopback" -Value 1 -PropertyType DWor
 New-ItemProperty -Path $tvnReg -Name "UseVncAuthentication" -Value 0 -PropertyType DWord -Force | Out-Null
 New-ItemProperty -Path $tvnReg -Name "AcceptRfbConnections" -Value 1 -PropertyType DWord -Force | Out-Null
 New-ItemProperty -Path $tvnReg -Name "RfbPort" -Value 5900 -PropertyType DWord -Force | Out-Null
+New-ItemProperty -Path $tvnReg -Name "RemoveWallpaper" -Value 0 -PropertyType DWord -Force | Out-Null
 Restart-Service -Name "tvnserver" -ErrorAction SilentlyContinue
 
 Write-Host "[3/5] Menyiapkan Python & paket aiohttp..." -ForegroundColor Cyan
